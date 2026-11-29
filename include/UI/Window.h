@@ -30,7 +30,6 @@ namespace LRI::RCI {
     };
 
     class Window {
-        static constexpr float CAPTION_SIZE = 40;
         static LRESULT borderlessProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
         GLFWwindow* window;
@@ -51,6 +50,8 @@ namespace LRI::RCI {
         void renderDebug();
 
     public:
+        static constexpr float CAPTION_SIZE = 40;
+
         Window();
         ~Window();
         void show();
