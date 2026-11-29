@@ -118,20 +118,20 @@ namespace LRI::RCI {
 
             const auto& channels = fdata.at(qual);
             const auto& graphdata = GraphInfo::GRAPHINFO.at(qual.devclass);
+            const auto& meta = channels.at(0).times;
+
+            // Status Square
+            ImGui::Text("Sensor Status: ");
+            ImGui::SameLine();
+            ImVec2 pos = ImGui::GetCursorScreenPos();
+            draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE), meta->empty() ? STALE_COLOR : ENABLED_COLOR);
+            ImGui::Dummy(scale(STATUS_SQUARE_SIZE));
+            if(ImGui::IsItemHovered()) ImGui::SetTooltip(meta->empty() ? "No data received" : "Receiving data");
+
+            ImGui::SameLine();
+            ImGui::Text(" | Data Points: %lld", meta->size());
 
             if(showControls) {
-                const auto& meta = channels.at(0).times;
-
-                // Status Square
-                ImGui::Text("Sensor Status: ");
-                ImGui::SameLine();
-                ImVec2 pos = ImGui::GetCursorScreenPos();
-                draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE), meta->empty() ? STALE_COLOR : ENABLED_COLOR);
-                ImGui::Dummy(scale(STATUS_SQUARE_SIZE));
-                if(ImGui::IsItemHovered()) ImGui::SetTooltip(meta->empty() ? "No data received" : "Receiving data");
-
-                ImGui::SameLine();
-                ImGui::Text(" | Data Points: %lld", meta->size());
                 {
                     std::stringstream ss;
                     ss << qual.name << ": ";
