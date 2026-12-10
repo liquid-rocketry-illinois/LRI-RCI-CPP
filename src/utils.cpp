@@ -30,6 +30,15 @@ namespace LRI::RCI {
         case RCP_DEVCLASS_STEPPER:
             return "Stepper Motor";
 
+        case RCP_DEVCLASS_PROMPT:
+            return "Prompt";
+
+        case RCP_DEVCLASS_ANGLED_ACTUATOR:
+            return "Angled Actuator";
+
+        case RCP_DEVCLASS_MOTOR:
+            return "Motor";
+
         case RCP_DEVCLASS_TARGET_LOG:
             return "Raw Data (Virtual Device)";
 
@@ -51,6 +60,15 @@ namespace LRI::RCI {
         case RCP_DEVCLASS_BOOL_SENSOR:
             return "Boolean Sensor";
 
+        case RCP_DEVCLASS_FLOW_METER:
+            return "Flow Meter";
+
+        case RCP_DEVCLASS_ALTITUDE:
+            return "Altitude";
+
+        case RCP_DEVCLASS_RADIO_STRENGTH:
+            return "Radio Strength";
+
         case RCP_DEVCLASS_POWERMON:
             return "Power Monitor";
 
@@ -63,8 +81,14 @@ namespace LRI::RCI {
         case RCP_DEVCLASS_MAGNETOMETER:
             return "Magnetometer";
 
+        case RCP_DEVCLASS_RPY:
+            return "Orientation";
+
         case RCP_DEVCLASS_GPS:
             return "GPS";
+
+        case RCP_DEVCLASS_QUATERNION:
+            return "Quaternion";
 
         default:
             return "Unknown";
