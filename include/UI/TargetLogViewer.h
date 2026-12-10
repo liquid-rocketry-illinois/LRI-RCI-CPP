@@ -1,11 +1,11 @@
 #ifndef RAWVIEWER_H
 #define RAWVIEWER_H
 
-#include "Windowlet.h"
+#include "Renderable.h"
 
 namespace LRI::RCI {
     // Window module which shows the output to the custom device class from RCP
-    class TargetLogViewer : public WModule {
+    class TargetLogViewer : public Renderable {
         bool autoscroll = true;
 
     public:

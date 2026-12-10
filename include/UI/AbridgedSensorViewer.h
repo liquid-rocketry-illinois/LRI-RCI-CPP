@@ -4,12 +4,12 @@
 #include <map>
 #include <vector>
 
-#include "Windowlet.h"
+#include "Renderable.h"
 #include "hardware/HardwareQualifier.h"
 #include "hardware/EventLog.h"
 
 namespace LRI::RCI {
-    class AbridgedSensorViewer : public WModule {
+    class AbridgedSensorViewer : public Renderable {
         std::map<HardwareChannel, EventLog::TargetFloat> data;
         std::vector<std::vector<HardwareChannel>> sensors;
 

@@ -3,6 +3,7 @@
 #include "UI/ErrorWindow.h"
 #include "hardware/EventLog.h"
 #include "hardware/hwctrl.h"
+#include "UI/gutils.h"
 
 namespace LRI::RCI {
     void ErrorWindow::render() {
@@ -21,8 +22,8 @@ namespace LRI::RCI {
             std::string errstr = std::format("[{:%H-%M-%OS}] [{}] {}", tpFromHt(error.htime),
                                              error.level == Error::LWARNING ? "WARNING" : "ERROR", error.error);
 
-            if(error.level == Error::LWARNING) ImGui::PushStyleColor(ImGuiCol_Text, STALE_COLOR);
-            else ImGui::PushStyleColor(ImGuiCol_Text, DISABLED_COLOR);
+            if(error.level == Error::LWARNING) ImGui::PushStyleColor(ImGuiCol_Text, colors::STALE);
+            else ImGui::PushStyleColor(ImGuiCol_Text, colors::DISABLED);
             ImGui::TextWrapped("%s", errstr.c_str());
             ImGui::PopStyleColor();
         }

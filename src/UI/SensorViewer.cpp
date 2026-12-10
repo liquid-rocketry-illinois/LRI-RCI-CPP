@@ -77,17 +77,16 @@ namespace LRI::RCI {
         if(showControls) {
             if(ImGui::TimedButton("Clear All Graphs", clearAllTimer)) {
                 ImGui::SameLine();
-                ImGui::CircleProgressBar("##clearallprogressspinner", 7_sc, 2_sc, WHITE_COLOR,
+                ImGui::CircleProgressBar("##clearallprogressspinner", 7_sc, 2_sc, colors::WHITEi,
                                          clearAllTimer.timeSince() / CONFIRM_HOLD_TIME);
                 if(clearAllTimer.timeSince() > CONFIRM_HOLD_TIME) {
-                    // for(const auto& qual : sensors | std::views::keys) Sensors::clearGraph(qual); // Cant yet do this
                     clearAllTimer.reset();
                 }
             }
 
             if(ImGui::TimedButton("Tare All Devices", tareAllTimer)) {
                 ImGui::SameLine();
-                ImGui::CircleProgressBar("##tareallprogressspinner", 7_sc, 2_sc, WHITE_COLOR,
+                ImGui::CircleProgressBar("##tareallprogressspinner", 7_sc, 2_sc, colors::WHITEi,
                                          tareAllTimer.timeSince() / CONFIRM_HOLD_TIME);
                 if(tareAllTimer.timeSince() > CONFIRM_HOLD_TIME) {
                     for(const auto& [qual, channels] : fdata) {
@@ -126,7 +125,8 @@ namespace LRI::RCI {
             ImGui::Text("Sensor Status: ");
             ImGui::SameLine();
             ImVec2 pos = ImGui::GetCursorScreenPos();
-            draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE), meta->empty() ? STALE_COLOR : ENABLED_COLOR);
+            draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE),
+                                meta->empty() ? colors::STALEi : colors::ENABLEDi);
             ImGui::Dummy(scale(STATUS_SQUARE_SIZE));
             if(ImGui::IsItemHovered()) ImGui::SetTooltip(meta->empty() ? "No data received" : "Receiving data");
 
@@ -166,7 +166,7 @@ namespace LRI::RCI {
                 }
 
                 ImGui::SameLine();
-                ImGui::CircleProgressBar("##tareprogressspinner", 7_sc, 2_sc, WHITE_COLOR, percent);
+                ImGui::CircleProgressBar("##tareprogressspinner", 7_sc, 2_sc, colors::WHITEi, percent);
 
                 // TODO: Add back ability to clear graph
             }

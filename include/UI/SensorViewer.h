@@ -4,14 +4,15 @@
 #include <map>
 #include <vector>
 
-#include "Windowlet.h"
+#include "Renderable.h"
 #include "hardware/EventLog.h"
 #include "hardware/HardwareQualifier.h"
+#include "utils.h"
 
 namespace LRI::RCI {
     // A window module which shows graphs logging received sensor datapoints, or an abridged
     // sensor output which is just the sensor values as text
-    class SensorViewer : public WModule {
+    class SensorViewer : public Renderable {
         struct HWQData {
             std::vector<StopWatch> tareStates;
             StopWatch clearState;

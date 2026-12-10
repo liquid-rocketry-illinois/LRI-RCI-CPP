@@ -23,14 +23,14 @@ namespace LRI::RCI {
 
         ImDrawList* draw = ImGui::GetWindowDrawList();
 
-        bool timeLock = buttonTimer.timeSince() < BUTTON_DELAY;
+        bool timeLock = hwctrl::buttonTimer.timeSince() < hwctrl::BUTTON_DELAY;
 
         // Button for manually refreshing the states of all steppers
         if(refreshButton) {
             if(timeLock) ImGui::BeginDisabled();
             if(ImGui::Button("Refresh All")) {
                 for(const auto& [qual, state] : steppers) hwctrl::refresh(qual);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
             if(timeLock) ImGui::EndDisabled();
             ImGui::Separator();
@@ -43,11 +43,11 @@ namespace LRI::RCI {
 
             // Status square
             ImVec2 pos = ImGui::GetCursorScreenPos();
-            ImU32 statusColor = state.data[0].times->empty() ? STALE_COLOR : ENABLED_COLOR;
+            ImU32 statusColor = state.data[0].times->empty() ? colors::STALEi : colors::ENABLEDi;
             draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE), statusColor);
             ImGui::Dummy(scale(STATUS_SQUARE_SIZE));
             if(ImGui::IsItemHovered()) {
-                if(statusColor == STALE_COLOR) ImGui::SetTooltip("No Data");
+                if(statusColor == colors::STALEi) ImGui::SetTooltip("No Data");
                 else {
                     auto timePassed =
                         std::chrono::duration_cast<std::chrono::nanoseconds>(now - tpFromHt(state.data[0].times->back().htime)) /
@@ -64,9 +64,9 @@ namespace LRI::RCI {
             for(const auto& [controlMode, strings] : BTN_NAMES) {
                 bool activemode = state.mode == controlMode;
                 if(activemode) {
-                    ImGui::PushStyleColor(ImGuiCol_Button, REBECCA_PURPLE);
-                    ImGui::PushStyleColor(ImGuiCol_ButtonActive, REBECCA_PURPLE);
-                    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, REBECCA_PURPLE);
+                    ImGui::PushStyleColor(ImGuiCol_Button, colors::REBECCA);
+                    ImGui::PushStyleColor(ImGuiCol_ButtonActive, colors::REBECCA);
+                    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, colors::REBECCA);
                 }
 
                 if(ImGui::Button(strings[0])) state.mode = controlMode;
@@ -83,18 +83,18 @@ namespace LRI::RCI {
             ImGui::InputFloat(BTN_NAMES.at(state.mode)[1], &state.val);
 
             // The apply button actually sends the control value to the stepper motors
-            if(timeLock || statusColor == STALE_COLOR) ImGui::BeginDisabled();
+            if(timeLock || statusColor == colors::STALEi) ImGui::BeginDisabled();
             ImGui::SameLine();
             if(ImGui::Button("Apply")) {
                 hwctrl::writeStepper(qual.id, state.mode, state.val);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
 
-            if(timeLock || statusColor == STALE_COLOR) ImGui::EndDisabled();
+            if(timeLock || statusColor == colors::STALEi) ImGui::EndDisabled();
 
             // Text for the current state of the stepper
             ImGui::Text("Current State: ");
-            if(statusColor == STALE_COLOR) {
+            if(statusColor == colors::STALEi) {
                 ImGui::Text("   Position: 0.000 degrees");
                 ImGui::Text("   Speed:    0.000 degrees/second");
             }

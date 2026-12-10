@@ -1,11 +1,11 @@
 #ifndef PROMPTVIEWER_H
 #define PROMPTVIEWER_H
 
-#include "Windowlet.h"
+#include "Renderable.h"
 
 // Window module for showing prompts
 namespace LRI::RCI {
-    class PromptViewer : public WModule {
+    class PromptViewer : public Renderable {
         bool bprompt = false;
         float fprompt = 0;
 

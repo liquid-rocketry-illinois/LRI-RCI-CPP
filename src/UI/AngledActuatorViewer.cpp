@@ -19,12 +19,12 @@ namespace LRI::RCI {
         ImGui::PushID(classid);
 
         // If an action has been taken in the last 1 second, lock buttons so users cant spam
-        const bool lockButton = buttonTimer.timeSince() < BUTTON_DELAY;
+        const bool lockButton = hwctrl::buttonTimer.timeSince() < hwctrl::BUTTON_DELAY;
 
         if(lockButton) ImGui::BeginDisabled();
         if(refreshButton && ImGui::Button("Refresh All")) {
             for(const auto& [qual, data] : actuators) hwctrl::refresh(qual);
-            buttonTimer.reset();
+            hwctrl::buttonTimer.reset();
         }
         if(lockButton) ImGui::EndDisabled();
 
@@ -50,7 +50,7 @@ namespace LRI::RCI {
             if(lockButton) ImGui::BeginDisabled();
             if(ImGui::Button("Set")) {
                 hwctrl::writeAA(qual.id, setpoints[qual]);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
 
             if(lockButton) ImGui::EndDisabled();

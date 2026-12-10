@@ -17,14 +17,14 @@ namespace LRI::RCI {
         ImGui::PushID(classid);
 
         // If an action has been taken in the last 1 second, lock buttons so users cant spam
-        bool lockbutton = buttonTimer.timeSince() < BUTTON_DELAY;
+        bool lockbutton = hwctrl::buttonTimer.timeSince() < hwctrl::BUTTON_DELAY;
         if(lockbutton) ImGui::BeginDisabled();
 
         // Request refresh of all sensors
         if(refreshButton) {
             if(ImGui::Button("Refresh")) {
                 for(const auto& [qual, data] : sensors) hwctrl::refresh(qual);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
             ImGui::Separator();
         }
@@ -43,13 +43,13 @@ namespace LRI::RCI {
             ImVec2 pos = ImGui::GetCursorScreenPos();
 
             ImU32 statusColor =
-                data.values->empty() ? STALE_COLOR : (data.values->back() ? ENABLED_COLOR : DISABLED_COLOR);
+                data.values->empty() ? colors::STALEi : (data.values->back() ? colors::ENABLEDi : colors::DISABLEDi);
 
             // Comparisons with statusColor are made since its just an integer so comparisons are fast
             draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE), statusColor);
             ImGui::Dummy(scale(STATUS_SQUARE_SIZE));
             if(ImGui::IsItemHovered()) {
-                if(statusColor == STALE_COLOR) ImGui::SetTooltip("No Data");
+                if(statusColor == colors::STALEi) ImGui::SetTooltip("No Data");
                 else {
                     auto timePassed =
                         std::chrono::duration_cast<std::chrono::nanoseconds>(now - tpFromHt(data.times->back().htime)) /
@@ -62,13 +62,13 @@ namespace LRI::RCI {
             ImGui::SameLine();
             ImGui::Text("%s (%d):", qual.name.c_str(), qual.id);
             ImGui::SameLine();
-            if(statusColor == ENABLED_COLOR) {
-                ImGui::PushStyleColor(ImGuiCol_Text, ENABLED_COLOR);
+            if(statusColor == colors::ENABLEDi) {
+                ImGui::PushStyleColor(ImGuiCol_Text, colors::ENABLED);
                 ImGui::Text("TRUE");
             }
 
             else {
-                ImGui::PushStyleColor(ImGuiCol_Text, DISABLED_COLOR);
+                ImGui::PushStyleColor(ImGuiCol_Text, colors::DISABLED);
                 ImGui::Text("FALSE");
             }
 

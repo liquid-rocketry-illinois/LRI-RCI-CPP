@@ -6,13 +6,13 @@
 #include <vector>
 
 #include "RCP_Host/RCP_Host.h"
-#include "Windowlet.h"
+#include "Renderable.h"
 #include "hardware/HardwareQualifier.h"
 #include "hardware/EventLog.h"
 
 namespace LRI::RCI {
     // A window module for showing and controlling states of stepper motors
-    class StepperViewer : public WModule {
+    class StepperViewer : public Renderable {
         // Maps control modes to UI button names
         static const std::map<RCP_StepperControlMode, std::vector<const char*>> BTN_NAMES;
 

@@ -3,14 +3,14 @@
 
 #include <map>
 #include <set>
-#include "Windowlet.h"
+#include "Renderable.h"
 
 #include "hardware/EventLog.h"
 #include "hardware/HardwareQualifier.h"
 
 namespace LRI::RCI {
     // A window module for showing and controlling simple actuator status
-    class DiscreteActuatorViewer : public WModule {
+    class DiscreteActuatorViewer : public Renderable {
         // If a refresh button should be shown at the top
         const bool refreshButton;
 

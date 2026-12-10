@@ -5,12 +5,12 @@
 #include <string>
 #include <vector>
 
-#include "Windowlet.h"
+#include "Renderable.h"
 #include "hardware/HardwareQualifier.h"
 #include "hardware/EventLog.h"
 
 namespace LRI::RCI {
-    class MultiSensorViewer : public WModule {
+    class MultiSensorViewer : public Renderable {
     public:
         struct GraphData {
             std::string title;

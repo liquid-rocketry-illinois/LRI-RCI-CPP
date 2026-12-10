@@ -9,13 +9,40 @@
 
 #include "glfw/glfw3.h"
 
-#include "UI/Windowlet.h"
+#include "imgui.h"
 
 #include "hardware/json.h"
+#include "Renderable.h"
 
-#include "interfaces/RCP_Interface.h"
 
 namespace LRI::RCI {
+    /*
+     * Windowlets are the basis of the whole program. These are the individual little windows that appear
+     * inside the main window when you launch the program (hence the name "windowlets"). Each windowlet is
+     * what contains the different module types, and renders them. In the main function, the only thing needed
+     * to render the whole program is to call Windowlet::renderWindowlets, which iterates through each windowlet
+     * calling its render function, which in turn iterates through each of its modules and calls its render
+     * function.
+     */
+
+    class Windowlet : public RenderableGroup {
+        // An individual windowlets title, and the vector of its modules. This has to be a vector, since
+        // the order of the modules matters. If you use a set, the modules will get ordered by the value
+        // of their pointer, which means the exact order of modules is indeterminate.
+        const std::string title;
+
+    protected:
+        // The individual windowlets renderer
+        virtual void render(bool* closed, ImGuiWindowFlags flags);
+
+    public:
+        // Windowlet constructor. Takes the windowlet title and its modules
+        explicit Windowlet(std::string title, std::vector<Renderable*>&& modules);
+        ~Windowlet() override = default;
+
+        void render() override;
+    };
+
     class WindowTitlebarFunctions {
     public:
         virtual void extraTitlebarElements(float textY) = 0;

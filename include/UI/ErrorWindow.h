@@ -1,10 +1,10 @@
 #ifndef LRI_CONTROL_PANEL_ERRORWINDOW_H
 #define LRI_CONTROL_PANEL_ERRORWINDOW_H
 
-#include "Windowlet.h"
+#include "Renderable.h"
 
 namespace LRI::RCI {
-    class ErrorWindow : public WModule {
+    class ErrorWindow : public Renderable {
     public:
         ErrorWindow() = default;
         ~ErrorWindow() override = default;

@@ -4,7 +4,7 @@
 #include <map>
 #include <set>
 
-#include "UI/Windowlet.h"
+#include "Renderable.h"
 
 #include "hardware/HardwareQualifier.h"
 #include "hardware/EventLog.h"
@@ -12,7 +12,7 @@
 namespace LRI::RCI {
 
     // Viewer class for Angled Actuators
-    class AngledActuatorViewer : public WModule {
+    class AngledActuatorViewer : public Renderable {
         // Whether to render a refresh button
         const bool refreshButton;
 

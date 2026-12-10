@@ -4,13 +4,13 @@
 #include <map>
 #include <set>
 
-#include "Windowlet.h"
+#include "Renderable.h"
 #include "hardware/EventLog.h"
 #include "hardware/HardwareQualifier.h"
 
 // Viewer class for Bool Sensors
 namespace LRI::RCI {
-    class BoolSensorViewer : public WModule {
+    class BoolSensorViewer : public Renderable {
         // If a refresh button should be rendered at the top of this module
         const bool refreshButton;
 

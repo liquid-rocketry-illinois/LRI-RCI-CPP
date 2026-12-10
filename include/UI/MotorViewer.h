@@ -4,12 +4,12 @@
 #include <set>
 #include <map>
 
-#include "Windowlet.h"
+#include "Renderable.h"
 #include "hardware/HardwareQualifier.h"
 #include "hardware/EventLog.h"
 
 namespace LRI::RCI {
-    class MotorViewer : public WModule {
+    class MotorViewer : public Renderable {
         struct SData {
             EventLog::TargetFloat data;
             float input;

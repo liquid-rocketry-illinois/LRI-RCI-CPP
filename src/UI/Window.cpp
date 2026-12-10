@@ -13,15 +13,14 @@
 
 #include "nlohmann/json.hpp"
 
-#include "UI/Windowlet.h"
 #include "UI/gutils.h"
 #include "UI/vscode_icons.h"
 
-// #include "hardware/hwctrl.h"
 #include "hardware/json.h"
 
 #include "UI/HDFViewer.h"
 #include "UI/TargetChooser.h"
+#include "utils.h"
 
 // Some helpers for setting up WModules
 namespace {
@@ -412,4 +411,18 @@ namespace LRI::RCI {
 
         return CallWindowProc(w->oldProc, hwnd, uMsg, wParam, lParam);
     }
+
+    Windowlet::Windowlet(std::string title, std::vector<Renderable*>&& modules) :
+        RenderableGroup(std::move(modules)), title(std::move(title)) {}
+
+    void Windowlet::render(bool* closed, ImGuiWindowFlags flags) {
+        if(ImGui::Begin(title.c_str(), closed, flags)) {
+            style::scaling_factor = ImGui::GetWindowViewport()->DpiScale;
+            RenderableGroup::render();
+        }
+        ImGui::End();
+    }
+
+    void Windowlet::render() { render(nullptr, ImGuiWindowFlags_None); }
+
 } // namespace LRI::RCI

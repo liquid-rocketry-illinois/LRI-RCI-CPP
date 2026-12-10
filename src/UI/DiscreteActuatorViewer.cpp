@@ -33,13 +33,13 @@ namespace LRI::RCI {
 
         ImDrawList* draw = ImGui::GetWindowDrawList();
 
-        bool lockButtons = buttonTimer.timeSince() < BUTTON_DELAY;
+        bool lockButtons = hwctrl::buttonTimer.timeSince() < hwctrl::BUTTON_DELAY;
         if(lockButtons) ImGui::BeginDisabled();
 
         // A button to manually refresh the states of each solenoid
         if(refreshButton && ImGui::Button("Refresh All")) {
             for(const auto& [qual, data] : acts) hwctrl::refresh(qual);
-            buttonTimer.reset();
+            hwctrl::buttonTimer.reset();
         }
         if(lockButtons) ImGui::EndDisabled();
         ImGui::Separator();
@@ -54,11 +54,11 @@ namespace LRI::RCI {
             // Status square
             ImVec2 pos = ImGui::GetCursorScreenPos();
             ImU32 statusColor =
-                data.times->empty() ? STALE_COLOR : (data.values->back() ? ENABLED_COLOR : DISABLED_COLOR);
+                data.times->empty() ? colors::STALEi : (data.values->back() ? colors::ENABLEDi : colors::DISABLEDi);
             draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE), statusColor);
             ImGui::Dummy(scale(STATUS_SQUARE_SIZE));
             if(ImGui::IsItemHovered()) {
-                if(statusColor == STALE_COLOR) ImGui::SetTooltip("No Data");
+                if(statusColor == colors::STALEi) ImGui::SetTooltip("No Data");
                 else {
                     auto timePassed =
                         std::chrono::duration_cast<std::chrono::nanoseconds>(now - tpFromHt(data.times->back().htime)) /
@@ -74,7 +74,7 @@ namespace LRI::RCI {
             ImGui::SameLine();
 
             // Control button
-            if(statusColor == STALE_COLOR || lockButtons) ImGui::BeginDisabled();
+            if(statusColor == colors::STALEi || lockButtons) ImGui::BeginDisabled();
             // For now, we assume discrete actuators are equivalent to SimpleActuators from <1.4.0
             bool currentState = !data.times->empty() && data.values->back() > 0;
             const char* text = nullptr;
@@ -82,9 +82,9 @@ namespace LRI::RCI {
             else text = currentState ? "OFF" : "ON";
             if(ImGui::Button(text)) {
                 hwctrl::writeDA(qual.id, currentState ? 0 : 1);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
-            if(statusColor == STALE_COLOR || lockButtons) ImGui::EndDisabled();
+            if(statusColor == colors::STALEi || lockButtons) ImGui::EndDisabled();
 
             ImGui::PopID();
         }

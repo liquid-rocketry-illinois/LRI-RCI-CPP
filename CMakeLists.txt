@@ -99,8 +99,8 @@ add_executable(LRI_control_panel
         src/UI/TargetChooser.cpp
         src/UI/TestStateViewer.cpp
         src/UI/Window.cpp
-        src/UI/Windowlet.cpp
         src/UI/gutils.cpp
+        src/UI/Renderable.cpp
 
         # Interfaces
         src/interfaces/IOInterface.cpp

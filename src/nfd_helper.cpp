@@ -2,6 +2,7 @@
 
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include "glfw/glfw3native.h"
+#include "utils.h"
 #include "nfd.h"
 
 namespace LRI::RCI {

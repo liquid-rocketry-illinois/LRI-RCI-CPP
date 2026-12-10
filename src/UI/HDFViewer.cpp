@@ -43,7 +43,7 @@ namespace {
             return std::format("{}.{}", strfbuf, micros);
         }
 
-        class HDFText : public WModule {
+        class HDFText : public Renderable {
             const std::string text;
 
         public:
@@ -52,7 +52,7 @@ namespace {
             void render() override { ImGui::TextUnformatted(text.c_str()); }
         };
 
-        class HDFTestState : public WModule {
+        class HDFTestState : public Renderable {
             const std::vector<EventLog::TargetUint> data;
 
             static std::vector<EventLog::TargetUint> makeData(const EventLog* elog) {
@@ -129,7 +129,7 @@ namespace {
             }
         };
 
-        class HDFLog : public WModule {
+        class HDFLog : public Renderable {
             const EventLog::HostString data;
 
         public:
@@ -161,7 +161,7 @@ namespace {
             }
         };
 
-        class HDFDA : public WModule {
+        class HDFDA : public Renderable {
             const EventLog::TargetUint tdata;
             const EventLog::HostUint hdata;
 
@@ -228,7 +228,7 @@ namespace {
             }
         };
 
-        class HDFBoolSensor : public WModule {
+        class HDFBoolSensor : public Renderable {
             const EventLog::TargetUint data;
 
         public:
@@ -267,10 +267,10 @@ namespace {
         };
 
 
-        class HDFViewerWM : public WModule {
+        class HDFViewerWM : public Renderable {
             const EventLog* const elog;
             const std::vector<const HardwareQualifier*> sortedQuals;
-            const std::vector<WModule*> viewers;
+            const std::vector<Renderable*> viewers;
 
             size_t selectedItem;
 
@@ -281,9 +281,9 @@ namespace {
                 return squals;
             }
 
-            static std::vector<WModule*> makeViewers(const EventLog* elog,
+            static std::vector<Renderable*> makeViewers(const EventLog* elog,
                                                      const std::vector<const HardwareQualifier*>& sortedQuals) {
-                std::vector<WModule*> v;
+                std::vector<Renderable*> v;
                 v.push_back(new HDFText());
                 v.push_back(new HDFTestState(elog));
                 v.push_back(new HDFLog(elog));
@@ -408,7 +408,7 @@ namespace {
         }
     };
 
-    class HDFPickerWM : public WModule {
+    class HDFPickerWM : public Renderable {
         Window* const owner;
 
     public:

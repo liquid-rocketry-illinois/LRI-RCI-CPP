@@ -7,10 +7,13 @@
 #include "interfaces/RCP_Interface.h"
 
 #include "hardware/EventLog.h"
+#include "utils.h"
 #include "hardware/json.h"
 
 namespace LRI::RCI::hwctrl {
     extern int POLLS_PER_UPDATE;
+    constexpr float BUTTON_DELAY = 0.125f;
+    extern StopWatch buttonTimer;
 
     void start(RCP_Interface* interf, const TargetConfig& config, const std::filesystem::path& cfilePath);
     void update();

@@ -1,11 +1,12 @@
 #ifndef TESTSTATEVIEWER_H
 #define TESTSTATEVIEWER_H
 
-#include "Windowlet.h"
+#include "Renderable.h"
+#include "utils.h"
 
 namespace LRI::RCI {
     // A window module for controlling the test state of the target
-    class TestStateViewer : public WModule {
+    class TestStateViewer : public Renderable {
         // The in-modification values for test state
         int inputHeartbeatRate;
         float inputHeartbeatThresh;

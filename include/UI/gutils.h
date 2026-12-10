@@ -54,12 +54,17 @@ namespace LRI::RCI {
 
         COLOR_CONSTANT(WINDOW_BG, 0xFF222222);
         COLOR_CONSTANT(TEXT, 0xFFFFFFFF);
+        COLOR_CONSTANT(WHITE, 0xFFFFFFFF);
         COLOR_CONSTANT(BUTTON_CLOSE_HOVERED, 0xFF0000EE);
         COLOR_CONSTANT(BUTTON_CLOSE_ACTIVE, 0xFF0000FF);
 
         COLOR_CONSTANT(REBECCA, 0xFF993366);
 
         COLOR_CONSTANT(CERROR, 0xFF0000FF);
+
+        COLOR_CONSTANT(ENABLED, 0xFF00FF00);
+        COLOR_CONSTANT(STALE, 0xF000CDDB);
+        COLOR_CONSTANT(DISABLED, 0xFF0000FF);
 
 #undef COLOR_CONSTANT
     } // namespace colors
@@ -97,6 +102,8 @@ namespace LRI::RCI {
     std::string renderLatestReadingsString(const HardwareChannel& qual, float data);
 
     constexpr size_t NUM_GRAPH_POINTS = 2000;
+    constexpr ImVec2 STATUS_SQUARE_SIZE = {15, 15};
+    constexpr float CONFIRM_HOLD_TIME = 3;
 
     struct TargetFloatPlotData {
         const EventLog::TargetFloat* tf;

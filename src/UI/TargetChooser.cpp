@@ -32,28 +32,24 @@
 #include "UI/TargetLogViewer.h"
 #include "UI/TestStateViewer.h"
 
+#include "UI/Renderable.h"
+
 // Interface Choosing
 namespace {
     using namespace LRI::RCI;
 
-    class InterfaceChooser {
-        static int CLASSID;
-
+    class InterfaceChooser : public Renderable {
     protected:
-        const int classid;
         bool lockDropdown;
 
     public:
-        InterfaceChooser() : classid(CLASSID++), lockDropdown(false) {}
-        virtual ~InterfaceChooser() = default;
+        InterfaceChooser() : lockDropdown(false) {}
+        ~InterfaceChooser() override = default;
 
-        virtual void render() = 0;
         virtual bool shouldLockDropdown() { return lockDropdown; }
         virtual void startConnection() = 0;
         virtual RCP_Interface* getInterfAndCleanup() = 0;
     };
-
-    int InterfaceChooser::CLASSID = 0;
 
     class COMPortChooser : public InterfaceChooser {
         size_t selectedPort;
@@ -356,9 +352,9 @@ namespace {
             if(ImGui::TimedButton("CLOSE", closeTimer)) {
                 ImGui::SameLine();
                 ImGui::CircleProgressBar("##clearallprogressspinner", 7_sc, 2_sc, colors::TEXTi,
-                                         closeTimer.timeSince() / WModule::CONFIRM_HOLD_TIME);
+                                         closeTimer.timeSince() / CONFIRM_HOLD_TIME);
 
-                if(closeTimer.timeSince() > WModule::CONFIRM_HOLD_TIME) owner->resetWindowlets();
+                if(closeTimer.timeSince() > CONFIRM_HOLD_TIME) owner->resetWindowlets();
             }
 
             ImGui::PopStyleColor(2);
@@ -367,7 +363,7 @@ namespace {
         bool lockCloseButton() override { return true; }
     };
 
-    WModule* setupT6Window(const std::set<HardwareQualifier>& quals, const std::string wtitle, int wmtype,
+    Renderable* setupT6Window(const std::set<HardwareQualifier>& quals, const std::string wtitle, int wmtype,
                            const TargetTable6& t6) {
         auto devclass = static_cast<RCP_DeviceClass>(wmtype);
         std::set<uint8_t> validIds;
@@ -411,7 +407,7 @@ namespace {
         }
     }
 
-    WModule* setupClassicSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
+    Renderable* setupClassicSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
                                  const TargetTable7& t7) {
         std::vector<HardwareQualifier> qualSet;
 
@@ -431,7 +427,7 @@ namespace {
         return new SensorViewer(qualSet, t7.classicShowControls);
     }
 
-    WModule* setupAbridgedSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
+    Renderable* setupAbridgedSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
                                   const TargetTable7& t7) {
         std::vector<std::vector<HardwareChannel>> channels;
         for(const auto& qgroup : t7.ids) {
@@ -453,7 +449,7 @@ namespace {
         return new AbridgedSensorViewer(channels);
     }
 
-    WModule* setupMultiSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
+    Renderable* setupMultiSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
                                const TargetTable7& t7) {
         std::vector<MultiSensorViewer::GraphData> gd;
 
@@ -484,7 +480,7 @@ namespace {
         std::set<Windowlet*> wls;
 
         for(const auto& [title, modules] : config.windows) {
-            std::vector<WModule*> wms;
+            std::vector<Renderable*> wms;
 
             for(const auto& [type, t6, t7] : modules) {
                 switch(type) {
@@ -533,7 +529,7 @@ namespace {
                 case RCP_DEVCLASS_RPY:
                 case RCP_DEVCLASS_GPS:
                 case RCP_DEVCLASS_QUATERNION: {
-                    WModule* wm = nullptr;
+                    Renderable* wm = nullptr;
 
                     if(t7.mode == SensorViewerMode::CLASSIC) wm = setupClassicSensors(quals, title, type, t7);
                     else if(t7.mode == SensorViewerMode::ABRIDGED) wm = setupAbridgedSensors(quals, title, type, t7);
@@ -555,7 +551,7 @@ namespace {
         return wls;
     }
 
-    class TargetChooserWM : public WModule {
+    class TargetChooserWM : public Renderable {
         Window* const owner;
 
         std::vector<std::pair<std::string, InterfaceChooser*>> choosers;

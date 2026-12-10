@@ -19,7 +19,7 @@ namespace LRI::RCI {
 
         ImGui::Text("Test Control");
 
-        bool lockButtons = buttonTimer.timeSince() < BUTTON_DELAY;
+        bool lockButtons = hwctrl::buttonTimer.timeSince() < hwctrl::BUTTON_DELAY;
         if(lockButtons) ImGui::BeginDisabled();
 
         // Display controls for starting, stopping, pausing, estopping, and selecting a test
@@ -36,7 +36,7 @@ namespace LRI::RCI {
             pushed = true;
             if(startTimer.timeSince() > CONFIRM_HOLD_TIME) {
                 hwctrl::startTest(activeTest, resetTimeOnTestStart);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
         }
 
@@ -48,7 +48,7 @@ namespace LRI::RCI {
         ImGui::SameLine();
         if(ImGui::Button("End")) {
             hwctrl::stopTest();
-            buttonTimer.reset();
+            hwctrl::buttonTimer.reset();
         }
         if(lock) ImGui::EndDisabled();
 
@@ -57,7 +57,7 @@ namespace LRI::RCI {
         ImGui::SameLine();
         if(ImGui::Button(state == RCP_TEST_PAUSED ? "Resume" : "Pause")) {
             hwctrl::pauseTest();
-            buttonTimer.reset();
+            hwctrl::buttonTimer.reset();
         }
         if(lock) ImGui::EndDisabled();
 
@@ -75,7 +75,7 @@ namespace LRI::RCI {
         // If the start button is being pushed, show the little circle thingy
         if(pushed) {
             ImGui::SameLine();
-            ImGui::CircleProgressBar("##startlabel", 7_sc, 2_sc, WHITE_COLOR,
+            ImGui::CircleProgressBar("##startlabel", 7_sc, 2_sc, colors::WHITEi,
                                      startTimer.timeSince() / CONFIRM_HOLD_TIME);
         }
 
@@ -111,7 +111,7 @@ namespace LRI::RCI {
         dstream = hwctrl::isDataStreaming();
         if(ImGui::Checkbox("##datastreamingcheckbox", &dstream)) {
             hwctrl::setDataStreaming(dstream);
-            buttonTimer.reset();
+            hwctrl::buttonTimer.reset();
         }
         if(lockButtons) ImGui::EndDisabled();
 
@@ -121,7 +121,7 @@ namespace LRI::RCI {
             if(doHeartbeats) inputHeartbeatRate = 0;
             else {
                 hwctrl::setHeartbeatTime(0);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
         }
 
@@ -156,7 +156,7 @@ namespace LRI::RCI {
             if(ImGui::Button("Confirm##heartbeatconfirm")) {
                 if(changed) {
                     hwctrl::setHeartbeatTime(inputHeartbeatRate);
-                    buttonTimer.reset();
+                    hwctrl::buttonTimer.reset();
                 }
                 hwctrl::setHeartbeatThreshold(inputHeartbeatThresh);
             }
@@ -181,7 +181,7 @@ namespace LRI::RCI {
             pushed = true;
             if(dResetTimer.timeSince() > CONFIRM_HOLD_TIME) {
                 hwctrl::deviceReset();
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
         }
 
@@ -192,7 +192,7 @@ namespace LRI::RCI {
 
         if(pushed) {
             ImGui::SameLine();
-            ImGui::CircleProgressBar("##dresetspinnny", 7_sc, 2_sc, WHITE_COLOR,
+            ImGui::CircleProgressBar("##dresetspinnny", 7_sc, 2_sc, colors::WHITEi,
                                      dResetTimer.timeSince() / CONFIRM_HOLD_TIME);
         }
 

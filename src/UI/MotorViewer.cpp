@@ -17,7 +17,7 @@ namespace LRI::RCI {
         ImGui::PushID("MotorViewer");
         ImGui::PushID(classid);
 
-        bool lockButtons = buttonTimer.timeSince() < BUTTON_DELAY;
+        bool lockButtons = hwctrl::buttonTimer.timeSince() < hwctrl::BUTTON_DELAY;
 
         bool disable = !hwctrl::isTargetReady() || hwctrl::getTestState() == RCP_TEST_RUNNING;
         if(disable) ImGui::BeginDisabled();
@@ -26,7 +26,7 @@ namespace LRI::RCI {
             if(lockButtons) ImGui::BeginDisabled();
             if(ImGui::Button("Refresh All")) {
                 for(const auto& [qual, d] : states) hwctrl::refresh(qual);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
             if(lockButtons) ImGui::EndDisabled();
             ImGui::Separator();
@@ -40,7 +40,7 @@ namespace LRI::RCI {
 
             // Status square
             ImVec2 pos = ImGui::GetCursorScreenPos();
-            ImU32 statusColor = data.values->empty() ? STALE_COLOR : ENABLED_COLOR;
+            ImU32 statusColor = data.values->empty() ? colors::STALEi : colors::ENABLEDi;
             const char* tooltip = data.values->empty() ? "Stale Data" : "Current Data";
             draw->AddRectFilled(pos, pos + scale(STATUS_SQUARE_SIZE), statusColor);
             ImGui::Dummy(scale(STATUS_SQUARE_SIZE));
@@ -59,7 +59,7 @@ namespace LRI::RCI {
             if(lockButtons || data.values->empty()) ImGui::BeginDisabled();
             if(ImGui::Button("Set")) {
                 hwctrl::writeMotor(qual.id, input);
-                buttonTimer.reset();
+                hwctrl::buttonTimer.reset();
             }
             if(lockButtons || data.values->empty()) ImGui::EndDisabled();
 

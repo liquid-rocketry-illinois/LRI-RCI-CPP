@@ -1,7 +1,8 @@
 #ifndef LRI_CONTROL_PANEL_HDFVIEWER_H
 #define LRI_CONTROL_PANEL_HDFVIEWER_H
 
-#include "Windowlet.h"
+#include "Renderable.h"
+#include "Window.h"
 
 namespace LRI::RCI {
     class HDFPicker : public Windowlet {

@@ -112,6 +112,7 @@ namespace {
 
 namespace LRI::RCI::hwctrl {
     int POLLS_PER_UPDATE = 25;
+    StopWatch buttonTimer;
 
     void start(RCP_Interface* interf, const TargetConfig& config, const std::filesystem::path& cfilePath) {
         ::interf = interf;
