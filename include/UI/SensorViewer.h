@@ -22,7 +22,7 @@ namespace LRI::RCI {
         const bool useTreenodes;
 
         static std::map<HardwareQualifier, std::vector<EventLog::TargetFloat>>
-        getELogData(const std::vector<HardwareQualifier>& quals);
+        getELogData(const EventLog* elog, const std::vector<HardwareQualifier>& quals);
 
         const std::vector<HardwareQualifier> quals;
         const std::map<HardwareQualifier, std::vector<EventLog::TargetFloat>> fdata;
@@ -33,7 +33,8 @@ namespace LRI::RCI {
         StopWatch clearAllTimer;
 
     public:
-        explicit SensorViewer(const std::vector<HardwareQualifier>& quals, bool showControls = false);
+        explicit SensorViewer(const std::vector<HardwareQualifier>& quals,
+                              bool showControls = false, const EventLog* elog = nullptr);
         ~SensorViewer() override = default;
 
         // Overridden render function

@@ -40,19 +40,21 @@ namespace LRI::RCI {
     }
 
     std::map<HardwareQualifier, std::vector<EventLog::TargetFloat>>
-    SensorViewer::getELogData(const std::vector<HardwareQualifier>& quals) {
+    SensorViewer::getELogData(const EventLog* elog, const std::vector<HardwareQualifier>& quals) {
         std::map<HardwareQualifier, std::vector<EventLog::TargetFloat>> fdata;
+
+        if(elog == nullptr) elog = hwctrl::getELog();
 
         for(const auto& qual : quals) {
             if(fdata.contains(qual)) continue;
-            fdata[qual] = hwctrl::getELog()->getAllChannels(qual);
+            fdata[qual] = elog->getAllChannels(qual);
         }
 
         return fdata;
     }
 
-    SensorViewer::SensorViewer(const std::vector<HardwareQualifier>& quals, bool showControls) :
-        showControls(showControls), useTreenodes(quals.size() > 1), quals(quals), fdata(getELogData(quals)) {
+    SensorViewer::SensorViewer(const std::vector<HardwareQualifier>& quals, bool showControls, const EventLog* elog) :
+        showControls(showControls), useTreenodes(quals.size() > 1), quals(quals), fdata(getELogData(elog, quals)) {
         // Here we iterate over the keys of fdata instead of the vector quals, since the keys of fdata are all
         // guarenteed to be unique
         for(const auto& qual : fdata | std::views::keys) {
