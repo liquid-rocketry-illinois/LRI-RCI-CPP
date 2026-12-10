@@ -10,6 +10,6 @@ namespace LRI::RCI {
         ~TargetChooser() override = default;
         void render() override;
     };
-}
+} // namespace LRI::RCI
 
 #endif // TARGETCHOOSER_H

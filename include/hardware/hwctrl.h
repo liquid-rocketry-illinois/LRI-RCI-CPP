@@ -4,11 +4,12 @@
 #include <set>
 #include <vector>
 
+#include "hardware/EventLog.h"
+#include "hardware/json.h"
+
 #include "interfaces/RCP_Interface.h"
 
-#include "hardware/EventLog.h"
 #include "utils.h"
-#include "hardware/json.h"
 
 namespace LRI::RCI::hwctrl {
     extern int POLLS_PER_UPDATE;

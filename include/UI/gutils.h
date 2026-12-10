@@ -112,8 +112,8 @@ namespace LRI::RCI {
         size_t stride;
         int numPoints;
 
-        TargetFloatPlotData(const EventLog::TargetFloat* tf, int targetPoints,
-                            size_t tmin = 0, size_t tmax = UINT64_MAX, bool lockedPoints = false, bool wallTime = false);
+        TargetFloatPlotData(const EventLog::TargetFloat* tf, int targetPoints, size_t tmin = 0,
+                            size_t tmax = UINT64_MAX, bool lockedPoints = false, bool wallTime = false);
         TargetFloatPlotData();
     };
 

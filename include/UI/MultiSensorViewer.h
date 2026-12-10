@@ -6,8 +6,9 @@
 #include <vector>
 
 #include "Renderable.h"
-#include "hardware/HardwareQualifier.h"
+
 #include "hardware/EventLog.h"
+#include "hardware/HardwareQualifier.h"
 
 namespace LRI::RCI {
     class MultiSensorViewer : public Renderable {

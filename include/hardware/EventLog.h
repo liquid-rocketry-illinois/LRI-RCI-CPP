@@ -2,11 +2,11 @@
 #define LRI_CONTROL_PANEL_EVENTLOG_H
 
 #include <chrono>
-#include <map>
-#include <string>
-#include <set>
-#include <vector>
 #include <filesystem>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
 
 #include "HardwareQualifier.h"
 #include "RCP_Host/RCP_Host.h"
@@ -54,7 +54,7 @@ namespace LRI::RCI {
         extern const HardwareChannel TESTID;
         extern const HardwareChannel TIMERST;
         extern const HardwareChannel DEVRST;
-    }
+    } // namespace TestStateChannels
 
     using HostTime = uint64_t;
     using TargetTime = uint32_t;

@@ -15,6 +15,6 @@ namespace LRI::RCI {
         ~Splash();
         void show();
     };
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_SPLASH_H

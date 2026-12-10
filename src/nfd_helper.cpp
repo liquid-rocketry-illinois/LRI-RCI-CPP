@@ -2,8 +2,9 @@
 
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include "glfw/glfw3native.h"
-#include "utils.h"
 #include "nfd.h"
+
+#include "utils.h"
 
 namespace LRI::RCI {
     FilePickResult pickRCIFile(Window* owner) {

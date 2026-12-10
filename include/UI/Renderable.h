@@ -22,11 +22,11 @@ namespace LRI::RCI {
         const bool separators;
 
     public:
-        RenderableGroup(std::vector<Renderable*>&& items, bool separators = true);
+        explicit RenderableGroup(std::vector<Renderable*>&& items, bool separators = true);
         ~RenderableGroup() override;
 
         void render() override;
     };
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_RENDERABLE_H

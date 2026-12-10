@@ -1,7 +1,6 @@
 #ifndef LRI_CONTROL_PANEL_HDFVIEWER_H
 #define LRI_CONTROL_PANEL_HDFVIEWER_H
 
-#include "Renderable.h"
 #include "Window.h"
 
 namespace LRI::RCI {
@@ -12,6 +11,6 @@ namespace LRI::RCI {
 
         void render() override;
     };
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_HDFVIEWER_H

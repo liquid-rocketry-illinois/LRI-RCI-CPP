@@ -49,8 +49,8 @@ namespace LRI::RCI {
 
     // Store the abridged state
     // Add the qualifiers to track and their associated state pointer to the map
-    MultiSensorViewer::MultiSensorViewer(const std::vector<GraphData>& quals) :
-        graphs(makeGraphMeta(quals)), channelData(makeChannelData(quals)) {}
+    MultiSensorViewer::MultiSensorViewer(const std::vector<GraphData>& graphs) :
+        graphs(makeGraphMeta(graphs)), channelData(makeChannelData(graphs)) {}
 
     void MultiSensorViewer::render() {
         ImGui::PushID("SensorViewer");

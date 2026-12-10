@@ -1,8 +1,8 @@
 #include "UI/EStopViewer.h"
 
-#include "imgui.h"
-#include "hardware/hwctrl.h"
 #include "UI/gutils.h"
+#include "hardware/hwctrl.h"
+#include "imgui.h"
 
 // Module for viewing ESTOP state
 namespace LRI::RCI {
@@ -18,8 +18,7 @@ namespace LRI::RCI {
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0, 0, 1));
 
         // If button pushed, send E-STOP packet
-        if(ImGui::Button("EMERGENCY STOP",
-                         {ImGui::GetWindowWidth() - 10_sc, ImGui::GetWindowHeight() - 30_sc})) {
+        if(ImGui::Button("EMERGENCY STOP", {ImGui::GetWindowWidth() - 10_sc, ImGui::GetWindowHeight() - 30_sc})) {
             hwctrl::ESTOP();
         }
 

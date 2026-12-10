@@ -1,14 +1,13 @@
 #ifndef LRI_CONTROL_PANEL_NFD_HELPER_H
 #define LRI_CONTROL_PANEL_NFD_HELPER_H
 
-#include "UI/Window.h"
 #include <filesystem>
+
+#include "UI/Window.h"
 
 namespace LRI::RCI {
     struct FilePickResult {
-        enum {
-            SUCCESS, CANCELLED, ERR
-        } state;
+        enum { SUCCESS, CANCELLED, ERR } state = SUCCESS;
 
         std::filesystem::path outpath;
     };
@@ -17,6 +16,6 @@ namespace LRI::RCI {
 
     void nfdHelperInit();
     void nfdHelperCleanup();
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_NFD_HELPER_H

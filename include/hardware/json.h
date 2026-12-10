@@ -65,6 +65,6 @@ namespace LRI::RCI {
     };
 
     TargetConfig readConfig(const std::filesystem::path& path);
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_JSON_H

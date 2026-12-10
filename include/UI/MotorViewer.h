@@ -1,12 +1,13 @@
 #ifndef LRI_CONTROL_PANEL_MOTORVIEWER_H
 #define LRI_CONTROL_PANEL_MOTORVIEWER_H
 
-#include <set>
 #include <map>
+#include <set>
 
 #include "Renderable.h"
-#include "hardware/HardwareQualifier.h"
+
 #include "hardware/EventLog.h"
+#include "hardware/HardwareQualifier.h"
 
 namespace LRI::RCI {
     class MotorViewer : public Renderable {
@@ -25,6 +26,6 @@ namespace LRI::RCI {
 
         void render() override;
     };
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_MOTORVIEWER_H

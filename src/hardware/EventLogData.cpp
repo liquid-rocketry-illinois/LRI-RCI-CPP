@@ -38,17 +38,17 @@ namespace LRI::RCI {
 
         target.timestamps[TEST_STATE].reserve(DATA_VEC_INIT_SIZE);
 
-        for(const auto c : TestStateChannels::ALL_TCH) {
+        for(const auto c : ALL_TCH) {
             ch.channel = c;
             target.uints[ch].reserve(DATA_VEC_INIT_SIZE);
         }
 
-        for(const auto c : TestStateChannels::ALL_HCH) {
+        for(const auto c : ALL_HCH) {
             ch.channel = c;
 
             // The test ID to run can be matched up to entries in the test state array, so it does not need seperate
             // timestamps
-            if(c != TestStateChannels::H_TEST_ID) host.ctrltimestamps[ch].reserve(ACT_VEC_INIT_SIZE);
+            if(c != H_TEST_ID) host.ctrltimestamps[ch].reserve(ACT_VEC_INIT_SIZE);
 
             // None of these have associated metadata
             if(!hostChannelHasMeta(c)) continue;
@@ -213,9 +213,9 @@ namespace LRI::RCI {
         target.timestamps[TEST_STATE].emplace_back(td.timestamp);
         HardwareChannel ch{TEST_STATE, 0};
 
-        for(const auto& c : TestStateChannels::ALL_TCH) {
+        for(const auto& c : ALL_TCH) {
             ch.channel = c;
-            target.uints[ch].emplace_back(TestStateChannels::CHANNEL_GETTERS.at(c)(td));
+            target.uints[ch].emplace_back(CHANNEL_GETTERS.at(c)(td));
         }
     }
 

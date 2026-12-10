@@ -32,8 +32,7 @@ namespace LRI::RCI {
         for(const auto& [qual, data] : actuators) {
             // Display the name, current angle
             ImGui::Text("Actuator %s", qual.name.c_str());
-            if(!data.values->empty())
-                ImGui::Text("Current angle: %.03f", data.values->back());
+            if(!data.values->empty()) ImGui::Text("Current angle: %.03f", data.values->back());
             else ImGui::Text("Current angle: data not available");
 
             // Option to set the angle

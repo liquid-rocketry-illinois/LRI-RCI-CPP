@@ -1,9 +1,9 @@
 #include <format>
 
 #include "UI/ErrorWindow.h"
+#include "UI/gutils.h"
 #include "hardware/EventLog.h"
 #include "hardware/hwctrl.h"
-#include "UI/gutils.h"
 
 namespace LRI::RCI {
     void ErrorWindow::render() {

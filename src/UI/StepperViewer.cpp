@@ -49,8 +49,8 @@ namespace LRI::RCI {
             if(ImGui::IsItemHovered()) {
                 if(statusColor == colors::STALEi) ImGui::SetTooltip("No Data");
                 else {
-                    auto timePassed =
-                        std::chrono::duration_cast<std::chrono::nanoseconds>(now - tpFromHt(state.data[0].times->back().htime)) /
+                    auto timePassed = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                          now - tpFromHt(state.data[0].times->back().htime)) /
                         static_cast<float>(10e9);
                     ImGui::SetTooltip("Updated %.3f seconds ago", timePassed.count());
                 }

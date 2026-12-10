@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Renderable.h"
+
 #include "hardware/EventLog.h"
 #include "hardware/HardwareQualifier.h"
 #include "utils.h"
@@ -34,8 +35,8 @@ namespace LRI::RCI {
         StopWatch clearAllTimer;
 
     public:
-        explicit SensorViewer(const std::vector<HardwareQualifier>& quals,
-                              bool showControls = false, const EventLog* elog = nullptr);
+        explicit SensorViewer(const std::vector<HardwareQualifier>& quals, bool showControls = false,
+                              const EventLog* elog = nullptr);
         ~SensorViewer() override = default;
 
         // Overridden render function

@@ -5,8 +5,9 @@
 #include <vector>
 
 #include "Renderable.h"
-#include "hardware/HardwareQualifier.h"
+
 #include "hardware/EventLog.h"
+#include "hardware/HardwareQualifier.h"
 
 namespace LRI::RCI {
     class AbridgedSensorViewer : public Renderable {
@@ -19,6 +20,6 @@ namespace LRI::RCI {
 
         void render() override;
     };
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_ABRIDGEDSENSORVIEWER_H

@@ -58,7 +58,7 @@ namespace LRI::RCI {
         [[nodiscard]] bool pktAvailable() const override;
         [[nodiscard]] size_t bytesWaiting() const override;
 
-        IOInterface(std::string displayName);
+        explicit IOInterface(std::string displayName);
         ~IOInterface() override;
     };
 } // namespace LRI::RCI

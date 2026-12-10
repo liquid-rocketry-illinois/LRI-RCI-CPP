@@ -26,8 +26,7 @@ namespace LRI::RCI {
         {"LRI_Logo_big.png", {LRI_Logo_big_start, static_cast<size_t>(LRI_Logo_big_end - LRI_Logo_big_start)}}};
 
     EmbeddedResource::EmbeddedResource(const std::string&& path) :
-        length(RESOURCES.at(path).second), data(RESOURCES.at(path).first) {
-    }
+        length(RESOURCES.at(path).second), data(RESOURCES.at(path).first) {}
 
     EmbeddedResource::~EmbeddedResource() {}
 

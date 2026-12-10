@@ -1,7 +1,5 @@
 #include "UI/TestStateViewer.h"
 
-#include <ranges>
-
 #include <iostream>
 #include "UI/gutils.h"
 #include "hardware/hwctrl.h"
@@ -10,7 +8,8 @@
 // Module for viewing and controlling test state
 namespace LRI::RCI {
     TestStateViewer::TestStateViewer() :
-        inputHeartbeatRate(0), activeTest(0), dstream(false), doHeartbeats(false), resetTimeOnTestStart(false) {}
+        inputHeartbeatRate(0), inputHeartbeatThresh(0), activeTest(0), dstream(false), doHeartbeats(false),
+        resetTimeOnTestStart(false) {}
 
     void TestStateViewer::render() {
         ImGui::PushID("TestStateViewer");

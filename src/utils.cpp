@@ -1,10 +1,11 @@
 #include "utils.h"
 
 #include <fstream>
-#include <shlobj_core.h>
-#include <shellapi.h>
+
 #include <SetupAPI.h>
 #include <devguid.h>
+#include <shellapi.h>
+#include <shlobj_core.h>
 
 #include "RCP_Host/RCP_Host.h"
 #include "imgui.h"
@@ -199,7 +200,7 @@ namespace LRI::RCI {
 
             // Somehow we end up with the name we need to open the port, and a more user friendly display string.
             // These get appended to this vector for later
-            serialDevs.emplace_back(std::make_pair(std::string(comname), std::string(comname) + " : " + std::string(s)));
+            serialDevs.emplace_back(std::string(comname), std::string(comname) + " : " + std::string(s));
         }
 
         SetupDiDestroyDeviceInfoList(devs);

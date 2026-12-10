@@ -1,8 +1,6 @@
 #include "UI/Splash.h"
 
 #include <future>
-#include <string>
-#include "nfd_helper.h"
 
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include "glfw/glfw3native.h"
@@ -12,6 +10,7 @@
 #include "imgui_impl_opengl3.h"
 
 #include "UI/gutils.h"
+#include "nfd_helper.h"
 
 namespace {
     constexpr int SPLASH_SIZE = 500;

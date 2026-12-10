@@ -6,9 +6,7 @@
 #include "UI/gutils.h"
 #include "hardware/EventLog.h"
 #include "hardware/hwctrl.h"
-#include "imgui_internal.h"
 #include "implot.h"
-#include "implot_internal.h"
 #include "improgress.h"
 
 // Module for displaying sensor values. Most complicated viewer class

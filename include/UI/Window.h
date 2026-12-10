@@ -8,11 +8,11 @@
 #include <Windows.h>
 
 #include "glfw/glfw3.h"
-
 #include "imgui.h"
 
-#include "hardware/json.h"
 #include "Renderable.h"
+
+#include "hardware/json.h"
 
 
 namespace LRI::RCI {
@@ -89,6 +89,6 @@ namespace LRI::RCI {
 
         HWND getHandle() const;
     };
-}
+} // namespace LRI::RCI
 
 #endif // LRI_CONTROL_PANEL_WINDOW_H

@@ -8,7 +8,6 @@
 #include <string>
 
 #include "IOInterface.h"
-#include "UI/TargetChooser.h"
 
 namespace LRI::RCI {
     class COMPort : public IOInterface {

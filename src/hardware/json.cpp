@@ -61,13 +61,11 @@ namespace LRI::RCI {
             type == RCP_DEVCLASS_ANGLED_ACTUATOR || type == RCP_DEVCLASS_MOTOR || type == RCP_DEVCLASS_BOOL_SENSOR;
     }
 
-    bool table7Data(uint8_t type) {
-        return type >= 0x90 && type <= 0xCF && type != RCP_DEVCLASS_BOOL_SENSOR;
-    }
+    bool table7Data(uint8_t type) { return type >= 0x90 && type <= 0xCF && type != RCP_DEVCLASS_BOOL_SENSOR; }
 
     void to_json(nlohmann::json& j, const TargetWModule& t) {
-        if(table6Data(t.type)) j = std::move(t.t6data);
-        else if(table7Data(t.type)) j = std::move(t.t7data);
+        if(table6Data(t.type)) j = t.t6data;
+        else if(table7Data(t.type)) j = t.t7data;
         j["type"] = t.type;
     }
 

@@ -6,9 +6,11 @@
 #include <vector>
 
 #include "RCP_Host/RCP_Host.h"
+
 #include "Renderable.h"
-#include "hardware/HardwareQualifier.h"
+
 #include "hardware/EventLog.h"
+#include "hardware/HardwareQualifier.h"
 
 namespace LRI::RCI {
     // A window module for showing and controlling states of stepper motors

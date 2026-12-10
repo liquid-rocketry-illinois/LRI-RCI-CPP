@@ -38,7 +38,7 @@ namespace {
         uint8_t id;
         const char* name;
 
-        SerializableQual(const HardwareQualifier& q) : devclass(q.devclass), id(q.id), name(q.name.c_str()) {}
+        explicit SerializableQual(const HardwareQualifier& q) : devclass(q.devclass), id(q.id), name(q.name.c_str()) {}
         SerializableQual() : devclass(0), id(0), name(nullptr) {}
         [[nodiscard]] HardwareQualifier toQual() const { return {static_cast<RCP_DeviceClass>(devclass), id, name}; }
 
@@ -57,7 +57,7 @@ namespace {
         const char* str;
         static hid_t htype;
 
-        SerializableError(const Error& e) : htime(e.htime), level(e.level), str(e.error.c_str()) {}
+        explicit SerializableError(const Error& e) : htime(e.htime), level(e.level), str(e.error.c_str()) {}
         SerializableError() : htime(0), level(0), str(nullptr) {}
         [[nodiscard]] Error toError() const { return {static_cast<Error::Level>(level), str, htime}; }
     };
@@ -68,7 +68,7 @@ namespace {
         HostTime htime;
         uint8_t devclass;
         uint8_t id;
-        SerializableReadReq(const std::pair<HostTime, HardwareQualifier>& rr) :
+        explicit SerializableReadReq(const std::pair<HostTime, HardwareQualifier>& rr) :
             htime(rr.first), devclass(rr.second.devclass), id(rr.second.id) {}
         SerializableReadReq() : htime(0), devclass(0), id(0) {}
         [[nodiscard]] std::pair<HostTime, HardwareQualifier> toReadReq() const {
@@ -85,7 +85,7 @@ namespace {
         uint8_t id;
         uint8_t channel;
         float off;
-        SerializableTare(const TareReq& t) :
+        explicit SerializableTare(const TareReq& t) :
             htime(t.htime), devclass(t.ch.devclass), id(t.ch.id), channel(t.ch.channel), off(t.offset) {}
         SerializableTare() : htime(0), devclass(0), id(0), channel(0), off(0) {}
         [[nodiscard]] TareReq toTareReq() const {

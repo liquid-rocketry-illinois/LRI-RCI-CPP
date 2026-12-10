@@ -5,7 +5,6 @@
 #include <format>
 #include <utility>
 #include "UI/SensorViewer.h"
-#include "UI/vscode_icons.h"
 #include "hardware/EventLog.h"
 #include "implot_internal.h"
 #include "nfd_helper.h"
@@ -62,7 +61,7 @@ namespace {
             }
 
         public:
-            HDFTestState(const EventLog* elog) : data(makeData(elog)) {}
+            explicit HDFTestState(const EventLog* elog) : data(makeData(elog)) {}
             ~HDFTestState() override = default;
 
             void render() override {
@@ -133,7 +132,7 @@ namespace {
             const EventLog::HostString data;
 
         public:
-            HDFLog(const EventLog* elog) : data(elog->getLogs()) {}
+            explicit HDFLog(const EventLog* elog) : data(elog->getLogs()) {}
             ~HDFLog() override = default;
 
             void render() override {
@@ -282,7 +281,7 @@ namespace {
             }
 
             static std::vector<Renderable*> makeViewers(const EventLog* elog,
-                                                     const std::vector<const HardwareQualifier*>& sortedQuals) {
+                                                        const std::vector<const HardwareQualifier*>& sortedQuals) {
                 std::vector<Renderable*> v;
                 v.push_back(new HDFText());
                 v.push_back(new HDFTestState(elog));

@@ -9,7 +9,7 @@ namespace LRI::RCI {
     class TestStateViewer : public Renderable {
         // The in-modification values for test state
         int inputHeartbeatRate;
-        float inputHeartbeatThresh;
+        float inputHeartbeatThresh{};
         uint8_t activeTest;
         bool dstream;
         bool doHeartbeats;

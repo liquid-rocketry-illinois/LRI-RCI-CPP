@@ -1,5 +1,7 @@
 #include "interfaces/COMPort.h"
 
+#include <chrono>
+
 namespace LRI::RCI {
     COMPort::COMPort(std::string portname, unsigned long baudrate, bool arduinoMode) :
         IOInterface("Serial Port(" + portname + " @ " + std::to_string(baudrate) + " baud)"),

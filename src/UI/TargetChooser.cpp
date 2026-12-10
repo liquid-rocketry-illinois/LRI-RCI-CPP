@@ -363,8 +363,8 @@ namespace {
         bool lockCloseButton() override { return true; }
     };
 
-    Renderable* setupT6Window(const std::set<HardwareQualifier>& quals, const std::string wtitle, int wmtype,
-                           const TargetTable6& t6) {
+    Renderable* setupT6Window(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
+                              const TargetTable6& t6) {
         auto devclass = static_cast<RCP_DeviceClass>(wmtype);
         std::set<uint8_t> validIds;
         for(const auto& id : t6.ids) {
@@ -408,7 +408,7 @@ namespace {
     }
 
     Renderable* setupClassicSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
-                                 const TargetTable7& t7) {
+                                    const TargetTable7& t7) {
         std::vector<HardwareQualifier> qualSet;
 
         for(const auto& qgroup : t7.ids) {
@@ -428,7 +428,7 @@ namespace {
     }
 
     Renderable* setupAbridgedSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
-                                  const TargetTable7& t7) {
+                                     const TargetTable7& t7) {
         std::vector<std::vector<HardwareChannel>> channels;
         for(const auto& qgroup : t7.ids) {
             std::vector<HardwareChannel> channelLine;
@@ -450,7 +450,7 @@ namespace {
     }
 
     Renderable* setupMultiSensors(const std::set<HardwareQualifier>& quals, const std::string& wtitle, int wmtype,
-                               const TargetTable7& t7) {
+                                  const TargetTable7& t7) {
         std::vector<MultiSensorViewer::GraphData> gd;
 
         for(const auto& qgroup : t7.ids) {
@@ -663,8 +663,9 @@ namespace {
                         (getRoamingFolder() / "targets" / cpath.filename().string()).string() + ".ini";
                     std::string canonIniFile = cpath.string() + ".ini";
                     hwctrl::start(interf, config, cpath);
-                    owner->setWindowlets(new TargetWTF(config.name, interf->interfaceType(), userIniFile, canonIniFile, owner),
-                                         makeWindowlets(config));
+                    owner->setWindowlets(
+                        new TargetWTF(config.name, interf->interfaceType(), userIniFile, canonIniFile, owner),
+                        makeWindowlets(config));
                     owner->preframe([userIniFile] { ImGui::LoadIniSettingsFromDisk(userIniFile.c_str()); });
                 }
             }

@@ -52,6 +52,7 @@ MaxEmptyLinesToKeep: 2
 NamespaceIndentation: All
 PackConstructorInitializers: BinPack
 PointerAlignment: Left
+SortIncludes: CaseSensitive
 SpaceAfterTemplateKeyword: false
 SpaceAfterCStyleCast: true
 SpaceBeforeParens: Never

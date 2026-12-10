@@ -210,8 +210,7 @@ namespace LRI::RCI {
 
         double divisor = pd->wallTime ? 1000000. : 1000.;
         size_t timeVal = pd->wallTime ? tdata->times->at(sindex).htime : tdata->times->at(sindex).ttime;
-        return ImPlotPoint{static_cast<double>(timeVal) / divisor,
-                           static_cast<double>(tdata->values->at(sindex))};
+        return ImPlotPoint{static_cast<double>(timeVal) / divisor, static_cast<double>(tdata->values->at(sindex))};
     }
 
     TargetFloatPlotData::TargetFloatPlotData(const EventLog::TargetFloat* tf, int targetPoints, size_t tmin,

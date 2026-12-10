@@ -48,7 +48,7 @@ namespace LRI::RCI {
 
 #ifdef RCIDEBUG
                 std::cout << std::hex << "rcv: ";
-                for(size_t i = 0; i < written; i++) std::cout << (int) bytes[i] << " ";
+                for(size_t i = 0; i < written; i++) std::cout << static_cast<int>(bytes[i]) << " ";
                 std::cout << std::endl;
 #endif
             }
@@ -69,7 +69,7 @@ namespace LRI::RCI {
                 for(size_t i = 0; i < TEMP_BUFFER_SIZE && !outbuffer->isEmpty(); i++, written++) {
                     bytes[i] = outbuffer->pop();
 #ifdef RCIDEBUG
-                    std::cout << (int) bytes[i] << "  ";
+                    std::cout << static_cast<int>(bytes[i]) << "  ";
 #endif
                 }
 
