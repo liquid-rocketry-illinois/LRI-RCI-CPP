@@ -3,6 +3,8 @@
 #include "UI/gutils.h"
 
 #include <format>
+#include <utility>
+#include "UI/SensorViewer.h"
 #include "UI/vscode_icons.h"
 #include "hardware/EventLog.h"
 #include "implot_internal.h"
@@ -30,68 +32,41 @@ namespace {
     };
 
     class HDFViewer : public Windowlet {
-        class HDFViewerWM : public WModule {
-            static constexpr size_t DISPLAY_POINTS = 2000;
-            const EventLog* const elog;
-            const std::vector<const HardwareQualifier*> sortedQuals;
-            std::vector<uint8_t> forceGraphAxes;
+        static std::string timestr(HostTime htime) {
+            char strfbuf[64];
+            time_t unixtime = static_cast<time_t>(htime / 1000000);
+            unsigned micros = htime % 1000000;
+            tm tm;
 
-            long selectedItem;
-            bool wallTime;
+            (void) localtime_s(&tm, &unixtime);
+            strftime(strfbuf, 64, "%e/%m %I:%M:%S", &tm);
+            return std::format("{}.{}", strfbuf, micros);
+        }
 
-            static std::vector<const HardwareQualifier*> makeSortedQuals(const std::set<HardwareQualifier>& quals) {
-                std::vector<const HardwareQualifier*> squals;
-                for(const auto& q : quals) squals.push_back(&q);
-                std::ranges::sort(squals, [](auto& l, auto& r) { return *l < *r; });
-                return squals;
+        class HDFText : public WModule {
+            const std::string text;
+
+        public:
+            explicit HDFText(std::string text = "Select a device from the side panel") : text(std::move(text)) {}
+            ~HDFText() override = default;
+            void render() override { ImGui::TextUnformatted(text.c_str()); }
+        };
+
+        class HDFTestState : public WModule {
+            const std::vector<EventLog::TargetUint> data;
+
+            static std::vector<EventLog::TargetUint> makeData(const EventLog* elog) {
+                std::vector<EventLog::TargetUint> data;
+                for(uint8_t i = 0; i < 6; i++) data.push_back(elog->getTestInformation(i));
+                return data;
             }
 
-            std::string timestr(HostTime htime) {
-                char strfbuf[64];
-                time_t unixtime = static_cast<time_t>(htime / 1000000);
-                unsigned micros = htime % 1000000;
-                tm tm;
+        public:
+            HDFTestState(const EventLog* elog) : data(makeData(elog)) {}
+            ~HDFTestState() override = default;
 
-                (void) localtime_s(&tm, &unixtime);
-                strftime(strfbuf, 64, "%e/%m %I:%M:%S", &tm);
-                return std::format("{}.{}", strfbuf, micros);
-            }
-
-            void showGraph(const HardwareQualifier& qual, const std::string& yname, uint8_t& forceAxes) {
-                if(ImGui::Checkbox("Show wall time", &wallTime)) forceGraphAxes.assign(forceGraphAxes.size(), 1);
-
-                EventLog::TargetFloat data = elog->getChannelFloatData(HardwareChannel{qual, 0});
-
-                ImPlot::GetStyle().UseLocalTime = true;
-
-                if(forceAxes) ImPlot::SetNextAxesToFit();
-                ImVec2 psize = ImGui::GetWindowSize() - ImVec2(350_sc, 50_sc);
-                if(ImPlot::BeginPlot(qual.name.c_str(), psize)) {
-                    ImPlot::SetupAxes(wallTime ? "Local Time" : "Stand Time (seconds since power-on)", yname.c_str());
-                    if(wallTime) ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Time);
-
-                    TargetFloatPlotData pd;
-
-                    if(forceAxes) {
-                        pd = TargetFloatPlotData(&data, DISPLAY_POINTS, 0, UINT64_MAX, true, wallTime);
-                    }
-                    else {
-                        auto plotDims = ImPlot::GetPlotLimits();
-                        // Need to *1000 to undo the /1000 in implotTargetFloat
-                        auto min = static_cast<size_t>(std::max(0., plotDims.X.Min) * (wallTime ? 1000000. : 1000.));
-                        auto max = static_cast<size_t>(std::max(0., plotDims.X.Max) * (wallTime ? 1000000. : 1000.));
-                        pd = TargetFloatPlotData(&data, DISPLAY_POINTS, min, max, true, wallTime);
-                    }
-
-                    ImPlot::PlotLineG(yname.c_str(), implotTargetFloat, &pd, pd.numPoints);
-                    ImPlot::EndPlot();
-                }
-
-                forceAxes = 0;
-            }
-
-            void renderTestStateInfo() {
-                ImGui::PushID("log");
+            void render() override {
+                ImGui::PushID(classid);
                 SCOPE_EXIT { ImGui::PopID(); };
 
                 if(!ImGui::BeginChild("##rchildlog")) return;
@@ -109,9 +84,6 @@ namespace {
                 ImGui::TableSetupColumn("Running Test");
                 ImGui::TableSetupColumn("Progress");
                 ImGui::TableHeadersRow();
-
-                std::vector<EventLog::TargetUint> data;
-                for(uint8_t i = 0; i < 6; i++) data.push_back(elog->getTestInformation(i));
 
                 size_t len = data[0].times->size();
                 for(size_t i = 0; i < len; i++) {
@@ -155,9 +127,17 @@ namespace {
                     ImGui::Text("%u", data[5].values->at(i));
                 }
             }
+        };
 
-            void renderLog() {
-                ImGui::PushID("log");
+        class HDFLog : public WModule {
+            const EventLog::HostString data;
+
+        public:
+            HDFLog(const EventLog* elog) : data(elog->getLogs()) {}
+            ~HDFLog() override = default;
+
+            void render() override {
+                ImGui::PushID(classid);
                 SCOPE_EXIT { ImGui::PopID(); };
 
                 if(!ImGui::BeginChild("##rchildlog")) return;
@@ -170,8 +150,6 @@ namespace {
                 ImGui::TableSetupColumn("Message");
                 ImGui::TableHeadersRow();
 
-                EventLog::HostString data = elog->getLogs();
-
                 for(size_t i = 0; i < data.times->size(); i++) {
                     ImGui::TableNextRow();
 
@@ -181,23 +159,96 @@ namespace {
                     ImGui::Text("%s", data.values->at(i).c_str());
                 }
             }
-            void renderPrompts() { ImGui::Text("Not yet supported (shameful) " ICON_VS_THUMBSDOWN); }
+        };
 
-            void renderDActs(const HardwareQualifier& qual, uint8_t& forceAxes) {
-                ImGui::PushID(qual.id);
+        class HDFDA : public WModule {
+            const EventLog::TargetUint tdata;
+            const EventLog::HostUint hdata;
+
+        public:
+            HDFDA(const EventLog* elog, const HardwareQualifier& qual) :
+                tdata(elog->getActuatorUintData(qual)), hdata(elog->getRequestedDActWrites(qual.id)) {}
+            ~HDFDA() override = default;
+
+            void render() override {
+                ImGui::PushID(classid);
                 SCOPE_EXIT { ImGui::PopID(); };
+
+                if(!ImGui::BeginChild("##rchild")) return;
+                SCOPE_EXIT { ImGui::EndChild(); };
+
+                if(!ImGui::BeginTabBar("##tabs")) return;
+                SCOPE_EXIT { ImGui::EndTabBar(); };
+
+                if(ImGui::BeginTabItem("Reported States")) {
+                    if(ImGui::BeginTable("##dactviewer", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg)) {
+                        ImGui::TableSetupColumn("Wall Time");
+                        ImGui::TableSetupColumn("Stand Time");
+                        ImGui::TableSetupColumn("State");
+                        ImGui::TableHeadersRow();
+
+                        for(size_t i = 0; i < tdata.times->size(); i++) {
+                            CombinedTime timepoint = tdata.times->at(i);
+                            ImGui::TableNextRow();
+                            ImGui::TableNextColumn();
+                            ImGui::Text("%s", timestr(timepoint.htime).c_str());
+                            ImGui::TableNextColumn();
+                            ImGui::Text("%.3f", timepoint.ttime / 1000.);
+                            ImGui::TableNextColumn();
+                            ImGui::Text(tdata.values->at(i) ? "Actuate" : "Kill");
+                        }
+
+                        ImGui::EndTable();
+                    }
+
+                    if(tdata.times->empty()) ImGui::Text("No Data");
+                    ImGui::EndTabItem();
+                }
+
+                if(ImGui::BeginTabItem("Requested States")) {
+                    if(ImGui::BeginTable("##reqs", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg)) {
+                        ImGui::TableSetupColumn("Wall Time");
+                        ImGui::TableSetupColumn("State");
+                        ImGui::TableHeadersRow();
+
+                        for(size_t i = 0; i < hdata.times->size(); i++) {
+                            ImGui::TableNextRow();
+                            ImGui::TableNextColumn();
+                            ImGui::Text("%s", timestr(hdata.times->at(i)).c_str());
+                            ImGui::TableNextColumn();
+                            ImGui::Text(hdata.values->at(i) ? "Actuate" : "Kill");
+                        }
+
+                        ImGui::EndTable();
+                    }
+
+                    if(hdata.times->empty()) ImGui::Text("No Data");
+                    ImGui::EndTabItem();
+                }
+            }
+        };
+
+        class HDFBoolSensor : public WModule {
+            const EventLog::TargetUint data;
+
+        public:
+            HDFBoolSensor(const EventLog* elog, const HardwareQualifier& qual) :
+                data(elog->getChannelUintData({qual, 0})) {}
+            ~HDFBoolSensor() override = default;
+
+            void render() override {
+                ImGui::PushID(classid);
+                SCOPE_EXIT { ImGui::PopID(); };
+
                 if(!ImGui::BeginChild("##rchild")) return;
                 SCOPE_EXIT { ImGui::EndChild(); };
                 if(!ImGui::BeginTable("##dactviewer", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg)) return;
-                SCOPE_EXIT { ImGui::EndTable(); };
 
                 ImGui::TableSetupColumn("Wall Time");
                 ImGui::TableSetupColumn("Stand Time");
                 ImGui::TableSetupColumn("State");
                 ImGui::TableHeadersRow();
 
-                EventLog::TargetUint data = elog->getActuatorUintData(qual);
-                ImPlotDateTimeSpec dts{ImPlotDateFmt_DayMo, ImPlotTimeFmt_HrMinSMs, false, false};
                 for(size_t i = 0; i < data.times->size(); i++) {
                     CombinedTime timepoint = data.times->at(i);
                     ImGui::TableNextRow();
@@ -206,16 +257,89 @@ namespace {
                     ImGui::TableNextColumn();
                     ImGui::Text("%.3f", timepoint.ttime / 1000.);
                     ImGui::TableNextColumn();
-                    ImGui::Text(data.values->at(i) ? "Actuate" : "Kill");
+                    ImGui::Text(data.values->at(i) ? "TRUE" : "FALSE");
                 }
+
+                ImGui::EndTable();
+
+                if(data.times->empty()) ImGui::Text("No Data");
+            }
+        };
+
+
+        class HDFViewerWM : public WModule {
+            const EventLog* const elog;
+            const std::vector<const HardwareQualifier*> sortedQuals;
+            const std::vector<WModule*> viewers;
+
+            size_t selectedItem;
+
+            static std::vector<const HardwareQualifier*> makeSortedQuals(const std::set<HardwareQualifier>& quals) {
+                std::vector<const HardwareQualifier*> squals;
+                for(const auto& q : quals) squals.push_back(&q);
+                std::ranges::sort(squals, [](auto& l, auto& r) { return *l < *r; });
+                return squals;
+            }
+
+            static std::vector<WModule*> makeViewers(const EventLog* elog,
+                                                     const std::vector<const HardwareQualifier*>& sortedQuals) {
+                std::vector<WModule*> v;
+                v.push_back(new HDFText());
+                v.push_back(new HDFTestState(elog));
+                v.push_back(new HDFLog(elog));
+                v.push_back(new HDFText("Not yet implemented"));
+
+                for(const auto& qual : sortedQuals) {
+                    switch(qual->devclass) {
+                    case RCP_DEVCLASS_DISCRETE_ACTUATOR:
+                        v.push_back(new HDFDA(elog, *qual));
+                        break;
+
+                    case RCP_DEVCLASS_STEPPER:
+                        v.push_back(new HDFText("Not yet implemented"));
+                        break;
+
+                    case RCP_DEVCLASS_ANGLED_ACTUATOR:
+                    case RCP_DEVCLASS_MOTOR:
+                    case RCP_DEVCLASS_AM_PRESSURE:
+                    case RCP_DEVCLASS_TEMPERATURE:
+                    case RCP_DEVCLASS_PRESSURE_TRANSDUCER:
+                    case RCP_DEVCLASS_RELATIVE_HYGROMETER:
+                    case RCP_DEVCLASS_LOAD_CELL:
+                    case RCP_DEVCLASS_FLOW_METER:
+                    case RCP_DEVCLASS_ALTITUDE:
+                    case RCP_DEVCLASS_RADIO_STRENGTH:
+                    case RCP_DEVCLASS_POWERMON:
+                    case RCP_DEVCLASS_ACCELEROMETER:
+                    case RCP_DEVCLASS_GYROSCOPE:
+                    case RCP_DEVCLASS_MAGNETOMETER:
+                    case RCP_DEVCLASS_RPY:
+                    case RCP_DEVCLASS_GPS:
+                    case RCP_DEVCLASS_QUATERNION:
+                        v.push_back(new SensorViewer({*qual}, false, elog));
+                        break;
+
+                    case RCP_DEVCLASS_BOOL_SENSOR:
+                        v.push_back(new HDFBoolSensor(elog, *qual));
+                        break;
+
+                    case RCP_DEVCLASS_TEST_STATE:
+                    case RCP_DEVCLASS_PROMPT:
+                    case RCP_DEVCLASS_TARGET_LOG:
+                    case RCP_DEVCLASS_AMALGAMATE:
+                    default:
+                        v.push_back(new HDFText("If you're reading this, something has gone very wrong :("));
+                        break;
+                    }
+                }
+
+                return v;
             }
 
         public:
             explicit HDFViewerWM(const EventLog* elog) :
-                elog(elog), sortedQuals(makeSortedQuals(elog->getRegisteredQuals())), selectedItem(-1),
-                wallTime(false) {
-                forceGraphAxes.assign(sortedQuals.size(), 1);
-            }
+                elog(elog), sortedQuals(makeSortedQuals(elog->getRegisteredQuals())),
+                viewers(makeViewers(elog, sortedQuals)), selectedItem(0) {}
             ~HDFViewerWM() override { delete elog; }
 
             void render() override {
@@ -237,16 +361,16 @@ namespace {
                 ImGui::TableSetColumnIndex(0);
 
                 if(ImGui::TreeNode("System")) {
-                    if(ImGui::Selectable("Test State Information", selectedItem == 0)) selectedItem = 0;
-                    if(ImGui::Selectable("Log", selectedItem == 1)) selectedItem = 1;
-                    if(ImGui::Selectable("Prompts", selectedItem == 2)) selectedItem = 2;
+                    if(ImGui::Selectable("Test State Information", selectedItem == 1)) selectedItem = 1;
+                    if(ImGui::Selectable("Log", selectedItem == 2)) selectedItem = 2;
+                    if(ImGui::Selectable("Prompts", selectedItem == 3)) selectedItem = 3;
                     ImGui::TreePop();
                 }
 
                 RCP_DeviceClass prevclass = RCP_DEVCLASS_AMALGAMATE;
                 bool treeNodeOpen = false;
 
-                int i = 2;
+                size_t i = 3;
                 for(const auto& qual : sortedQuals) {
                     i++;
                     if(qual->devclass != prevclass) {
@@ -261,38 +385,7 @@ namespace {
                 if(treeNodeOpen) ImGui::TreePop();
 
                 ImGui::TableSetColumnIndex(1);
-
-                if(selectedItem == -1) {
-                    ImGui::Text("Select a device from the side panel");
-                }
-                else if(selectedItem == 0) renderTestStateInfo();
-                else if(selectedItem == 1) renderLog();
-                else if(selectedItem == 2) renderPrompts();
-                else {
-                    const HardwareQualifier& qual = *sortedQuals[selectedItem - 3];
-                    uint8_t& fa = forceGraphAxes[selectedItem - 3];
-                    switch(qual.devclass) {
-                    case RCP_DEVCLASS_DISCRETE_ACTUATOR:
-                        renderDActs(qual, fa);
-                        break;
-
-                    case RCP_DEVCLASS_PRESSURE_TRANSDUCER:
-                        showGraph(qual, "pressure", fa);
-                        break;
-
-                    case RCP_DEVCLASS_LOAD_CELL:
-                        showGraph(qual, "mass (kg)", fa);
-                        break;
-
-                    case RCP_DEVCLASS_TEMPERATURE:
-                        showGraph(qual, "Temperature (c)", fa);
-                        break;
-
-                    default:
-                        ImGui::Text("Not yet supported (shameful) " ICON_VS_THUMBSDOWN);
-                        break;
-                    }
-                }
+                viewers[selectedItem]->render();
             }
         };
 
