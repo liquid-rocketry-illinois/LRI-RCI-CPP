@@ -285,7 +285,7 @@ namespace LRI::RCI {
         // clang-format on
 
         ImVec2 calcPlotSize() {
-            const float xsize = ImGui::GetWindowWidth() - 27_sc;
+            const float xsize = ImGui::GetContentRegionAvail().x - 27_sc;
             return {xsize, min3(xsize * (9.0f / 16.0f), 500_sc, ImGui::GetWindowHeight() - 27_sc)};
         }
     } // namespace GraphInfo
