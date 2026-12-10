@@ -79,7 +79,7 @@ add_executable(LRI_control_panel
         src/utils.cpp
         src/improgress.cpp
         src/nfd_helper.cpp
-        src/rendering.cpp
+#        src/rendering.cpp
 
         # UI Elements
         src/UI/AbridgedSensorInfo.cpp
