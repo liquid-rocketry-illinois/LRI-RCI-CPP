@@ -7,7 +7,7 @@
 
 namespace LRI::RCI {
     MotorViewer::MotorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton, const EventLog* elog) :
-        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton) {
+        elog(elog ? elog : hwctrl::getELog()), refreshButton(refreshButton) {
         for(const auto& qual : quals) {
             states[qual] = {MotorViewer::elog->getActuatorFloatData(qual), 0};
         }
@@ -36,7 +36,7 @@ namespace LRI::RCI {
 
         for(auto& [qual, sdata] : states) {
             auto& [data, input] = sdata; // waow i love structured bindings
-            ImGui::PushID(qual.asString().c_str());
+            ImGui::PushID(qual.id);
 
             // Status square
             ImVec2 pos = ImGui::GetCursorScreenPos();
@@ -47,7 +47,7 @@ namespace LRI::RCI {
             if(ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tooltip);
             ImGui::SameLine();
 
-            ImGui::Text("Motor %s (%d)", qual.name.c_str(), qual.id);
+            ImGui::Text("Motor %s (%d)", elog->getQualNames().at(qual).c_str(), qual.id);
             if(!data.values->empty()) ImGui::Text("Current Reported Speed: %f", data.values->back());
             else ImGui::Text("Current Reported Speed: 0");
             ImGui::Text("Set value: ");

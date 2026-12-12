@@ -9,7 +9,7 @@ namespace LRI::RCI {
     // Add the qualifiers to track and their associated state pointer to the map
     DiscreteActuatorViewer::DiscreteActuatorViewer(const std::set<HardwareQualifier>& quals, const bool refreshButton,
                                                    const EventLog* elog) :
-        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton), evilMode(false), prevChordState(false) {
+        elog(elog ? elog : hwctrl::getELog()), refreshButton(refreshButton), evilMode(false), prevChordState(false) {
         for(const auto& qual : quals) {
             acts[qual] = DiscreteActuatorViewer::elog->getActuatorUintData(qual);
             hwctrl::refresh(qual);
@@ -50,7 +50,7 @@ namespace LRI::RCI {
         // Rendering each solenoid is simple. It consists of a status square, and a button to turn the solenoid
         // on and off
         for(const auto& [qual, data] : acts) {
-            ImGui::PushID(qual.asString().c_str());
+            ImGui::PushID(qual.id);
 
             // Status square
             ImVec2 pos = ImGui::GetCursorScreenPos();
@@ -70,7 +70,7 @@ namespace LRI::RCI {
 
             // Solenoid name and ID
             ImGui::SameLine();
-            ImGui::Text("%s (%d)", qual.name.c_str(), qual.id);
+            ImGui::Text("%s (%d)", elog->getQualNames().at(qual).c_str(), qual.id);
 
             ImGui::SameLine();
 

@@ -38,9 +38,10 @@ namespace {
         uint8_t id;
         const char* name;
 
-        explicit SerializableQual(const HardwareQualifier& q) : devclass(q.devclass), id(q.id), name(q.name.c_str()) {}
+        explicit SerializableQual(const HardwareQualifier& q, const char* name) :
+            devclass(q.devclass), id(q.id), name(name) {}
         SerializableQual() : devclass(0), id(0), name(nullptr) {}
-        [[nodiscard]] HardwareQualifier toQual() const { return {static_cast<RCP_DeviceClass>(devclass), id, name}; }
+        [[nodiscard]] HardwareQualifier toQual() const { return {static_cast<RCP_DeviceClass>(devclass), id}; }
 
         auto operator<=>(const SerializableQual& rhs) const {
             return std::tie(devclass, id) <=> std::tie(rhs.devclass, rhs.id);
@@ -478,7 +479,7 @@ namespace LRI::RCI {
 
             std::vector<SerializableQual> squals;
             vectorFromH5(file(), QUALS_DSET_NAME, squals, SerializableQual::htype);
-            for(const auto& sq : squals) createDevice(sq.toQual());
+            for(const auto& sq : squals) createDevice(sq.toQual(), std::string(sq.name));
 
             strFromH5(file(), TCONF_DSET_NAME, jsonText);
 
@@ -683,7 +684,7 @@ namespace LRI::RCI {
 
         std::vector<SerializableQual> squals;
         squals.reserve(registeredQuals.size());
-        for(auto& qual : registeredQuals) squals.emplace_back(qual);
+        for(auto& qual : registeredQuals) squals.emplace_back(qual, qualNames.at(qual).c_str());
         std::sort(squals.begin(), squals.end());
 
         // Create /registeredQuals, which is an array storing all non-implicit qualifiers for reference

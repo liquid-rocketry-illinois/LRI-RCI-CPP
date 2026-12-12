@@ -72,13 +72,14 @@ namespace LRI::RCI {
         host.act_floats[PROMPT].reserve(ACT_VEC_INIT_SIZE);
     }
 
-    void EventLog::createDevice(const HardwareQualifier& qual) {
+    void EventLog::createDevice(const HardwareQualifier& qual, std::string name) {
         if(registeredQuals.contains(qual)) {
             addError(Error::LWARNING, "Repeated hardware qualifier: {}", qual);
             return;
         }
 
         registeredQuals.emplace(qual);
+        qualNames.emplace(qual, std::move(name));
 
         HardwareChannel ch{qual, 0};
 
@@ -362,6 +363,7 @@ namespace LRI::RCI {
 
     // Getters
     const std::set<HardwareQualifier>& EventLog::getRegisteredQuals() const { return registeredQuals; }
+    const std::map<HardwareQualifier, std::string>& EventLog::getQualNames() const { return qualNames; }
     const std::string& EventLog::getJSONText() const { return jsonText; }
 
     EventLog::TargetUint EventLog::getReportedTestStateChannel(Channels ch) const {

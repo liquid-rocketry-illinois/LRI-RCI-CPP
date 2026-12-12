@@ -8,7 +8,7 @@
 namespace LRI::RCI {
     AngledActuatorViewer::AngledActuatorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton,
                                                const EventLog* elog) :
-        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton) {
+        elog(elog ? elog : hwctrl::getELog()), refreshButton(refreshButton) {
         for(const auto& qual : quals) {
             HardwareChannel tempch = {qual, 0};
             actuators[qual] = AngledActuatorViewer::elog->getChannelFloatData(tempch);
@@ -31,15 +31,16 @@ namespace LRI::RCI {
 
         // Iterate over each item being tracked
         for(const auto& [qual, data] : actuators) {
+
             // Display the name, current angle
-            ImGui::Text("Actuator %s", qual.name.c_str());
+            ImGui::Text("Actuator %s", elog->getQualNames().at(qual).c_str());
             if(!data.values->empty()) ImGui::Text("Current angle: %.03f", data.values->back());
             else ImGui::Text("Current angle: data not available");
 
             // Option to set the angle
             ImGui::Text("Set angle: ");
             ImGui::SameLine();
-            ImGui::PushID(qual.asString().c_str());
+            ImGui::PushID(qual.id);
             ImGui::SetNextItemWidth(75_sc);
             ImGui::InputFloat("##setpoint", &setpoints[qual]);
             ImGui::SameLine();

@@ -130,10 +130,8 @@ namespace LRI::RCI::hwctrl {
         for(const auto& devset : config.devices) {
             RCP_DeviceClass devclass = devset.devclass;
 
-            for(size_t i = 0; i < devset.ids.size(); i++) {
-                HardwareQualifier qual = {devclass, devset.ids[i], devset.names[i]};
-                elog->createDevice(qual);
-            }
+            for(size_t i = 0; i < devset.ids.size(); i++)
+                elog->createDevice({devclass, devset.ids[i]}, devset.names[i]);
         }
 
         tests = config.tests;
@@ -211,7 +209,6 @@ namespace LRI::RCI::hwctrl {
     bool isTargetReady() { return targetReady; }
     const EventLog* getELog() { return elog; }
     void addError(Error&& e) { elog->addError(std::move(e)); }
-    const std::set<HardwareQualifier>& getQuals() { return elog->getRegisteredQuals(); }
     const std::vector<TargetTest>& getTests() { return tests; }
     RCP_TestRunningState getTestState() {
         auto vals = elog->getTestInformation(TestStateChannels::T_TEST_RUN_STATE).values;

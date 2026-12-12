@@ -50,7 +50,7 @@ namespace LRI::RCI {
     }
 
     SensorViewer::SensorViewer(const std::vector<HardwareQualifier>& quals, bool showControls, const EventLog* elog) :
-        elog(elog), showControls(showControls), useTreenodes(quals.size() > 1), quals(quals),
+        elog(elog ? elog : hwctrl::getELog()), showControls(showControls), useTreenodes(quals.size() > 1), quals(quals),
         fdata(getELogData(SensorViewer::elog, quals)) {
         // Here we iterate over the keys of fdata instead of the vector quals, since the keys of fdata are all
         // guarenteed to be unique
@@ -107,8 +107,10 @@ namespace LRI::RCI {
         for(const auto& qual : quals) {
             ImGui::PushID(id++);
 
+            const std::string& qname = elog->getQualNames().at(qual);
+
             if(useTreenodes) {
-                if(!ImGui::TreeNode(qual.name.c_str())) {
+                if(!ImGui::TreeNode(qname.c_str())) {
                     ImGui::PopID();
                     continue;
                 }
@@ -133,7 +135,7 @@ namespace LRI::RCI {
             if(showControls) {
                 {
                     std::stringstream ss;
-                    ss << qual.name << ": ";
+                    ss << qname << ": ";
                     HardwareChannel ch = {qual, 0};
                     for(size_t i = 0; i < channels.size(); i++, ch.channel++) {
                         float latestVal = channels[i].values->empty() ? 0 : channels[i].values->back();

@@ -11,7 +11,7 @@ namespace LRI::RCI {
         const EventLog* const elog;
 
     public:
-        explicit ErrorWindow(const EventLog* elog = nullptr) : elog(elog ?: hwctrl::getELog()) {}
+        explicit ErrorWindow(const EventLog* elog = nullptr) : elog(elog ? elog : hwctrl::getELog()) {}
         ~ErrorWindow() override = default;
 
         void render() override;

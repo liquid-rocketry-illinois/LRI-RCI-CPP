@@ -476,7 +476,7 @@ namespace {
     }
 
     std::set<Windowlet*> makeWindowlets(TargetConfig& config) {
-        const std::set<HardwareQualifier>& quals = hwctrl::getQuals();
+        const std::set<HardwareQualifier>& quals = hwctrl::getELog()->getRegisteredQuals();
         std::set<Windowlet*> wls;
 
         for(const auto& [title, modules] : config.windows) {

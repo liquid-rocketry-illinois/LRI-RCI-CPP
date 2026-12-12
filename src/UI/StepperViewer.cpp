@@ -7,7 +7,7 @@
 namespace LRI::RCI {
     // Add the qualifiers to track and their associated state pointer to the map
     StepperViewer::StepperViewer(const std::set<HardwareQualifier>& quals, bool refreshButton, const EventLog* elog) :
-        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton) {
+        elog(elog ? elog : hwctrl::getELog()), refreshButton(refreshButton) {
         for(const auto& qual : quals) {
             steppers[qual] = {StepperViewer::elog->getAllChannels(qual)};
         }
@@ -39,7 +39,7 @@ namespace LRI::RCI {
         const auto now = std::chrono::system_clock::now();
 
         for(auto& [qual, state] : steppers) {
-            ImGui::PushID(qual.asString().c_str());
+            ImGui::PushID(qual.id);
 
             // Status square
             ImVec2 pos = ImGui::GetCursorScreenPos();
@@ -57,7 +57,7 @@ namespace LRI::RCI {
             }
 
             ImGui::SameLine();
-            ImGui::Text("Stepper Motor %s (%d)", qual.name.c_str(), qual.id);
+            ImGui::Text("Stepper Motor %s (%d)", elog->getQualNames().at(qual).c_str(), qual.id);
 
             // Button for toggling how the inputted value will be interpreted
             ImGui::Text("Control Mode: ");

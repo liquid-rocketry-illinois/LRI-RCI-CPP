@@ -37,9 +37,9 @@ namespace LRI::RCI {
         for(const auto& graph : graphs) {
             for(const auto& ch : graph.channels) {
                 if(data.contains(ch)) continue;
-                data[ch] = {
-                    elog->getChannelFloatData(ch),
-                    std::format("{} {}", ch.name, GraphInfo::GRAPHINFO.at(ch.devclass).lines.at(ch.channel).legend)};
+                data[ch] = {elog->getChannelFloatData(ch),
+                            std::format("{} {}", elog->getQualNames().at(ch),
+                                        GraphInfo::GRAPHINFO.at(ch.devclass).lines.at(ch.channel).legend)};
             }
         }
 
@@ -49,7 +49,7 @@ namespace LRI::RCI {
     // Store the abridged state
     // Add the qualifiers to track and their associated state pointer to the map
     MultiSensorViewer::MultiSensorViewer(const std::vector<GraphData>& graphs, const EventLog* elog) :
-        elog(elog ?: hwctrl::getELog()), graphs(makeGraphMeta(graphs)),
+        elog(elog ? elog : hwctrl::getELog()), graphs(makeGraphMeta(graphs)),
         channelData(makeChannelData(graphs, MultiSensorViewer::elog)) {}
 
     void MultiSensorViewer::render() {

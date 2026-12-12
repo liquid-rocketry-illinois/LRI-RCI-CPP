@@ -31,7 +31,6 @@ namespace LRI::RCI::hwctrl {
         addError(Error(level, fmt, std::forward<Args>(args)...));
     }
 
-    const std::set<HardwareQualifier>& getQuals();
     const std::vector<TargetTest>& getTests();
 
     // Some helper getters

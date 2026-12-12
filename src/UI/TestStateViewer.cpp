@@ -8,7 +8,7 @@
 // Module for viewing and controlling test state
 namespace LRI::RCI {
     TestStateViewer::TestStateViewer(const EventLog* elog) :
-        elog(elog ?: hwctrl::getELog()), inputHeartbeatRate(0), inputHeartbeatThresh(0), activeTest(0), dstream(false),
+        elog(elog ? elog : hwctrl::getELog()), inputHeartbeatRate(0), inputHeartbeatThresh(0), activeTest(0), dstream(false),
         doHeartbeats(false), resetTimeOnTestStart(false) {}
 
     void TestStateViewer::render() {

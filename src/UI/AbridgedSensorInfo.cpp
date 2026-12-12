@@ -5,7 +5,8 @@
 
 namespace LRI::RCI {
     AbridgedSensorViewer::AbridgedSensorViewer(const std::vector<std::vector<HardwareChannel>>& sensors,
-                                               const EventLog* elog) : elog(elog ?: hwctrl::getELog()), sensors(sensors) {
+                                               const EventLog* elog) :
+        elog(elog ? elog : hwctrl::getELog()), sensors(sensors) {
         for(const auto& sensorset : sensors) {
             for(const auto& qual : sensorset) {
                 if(data.contains(qual)) continue;
@@ -33,7 +34,7 @@ namespace LRI::RCI {
             for(const auto& qual : senselist) {
                 auto datavec = data[qual];
                 std::string str =
-                    std::format("{}: {}", qual.name,
+                    std::format("{}: {}", elog->getQualNames().at(qual),
                                 renderLatestReadingsString(qual, datavec.values->empty() ? 0 : datavec.values->back()));
                 float size = ImGui::CalcTextSize(str.c_str()).x * 1.075f;
 

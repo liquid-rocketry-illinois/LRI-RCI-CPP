@@ -158,6 +158,7 @@ namespace LRI::RCI {
         std::vector<uint8_t> rxbytes;
         std::vector<uint8_t> txbytes;
         std::set<HardwareQualifier> registeredQuals;
+        std::map<HardwareQualifier, std::string> qualNames;
         std::string jsonText;
 
     public:
@@ -165,7 +166,7 @@ namespace LRI::RCI {
         explicit EventLog(const std::filesystem::path& hdf);
         ~EventLog() = default;
 
-        void createDevice(const HardwareQualifier& qual);
+        void createDevice(const HardwareQualifier& qual, std::string name);
         void setJSONText(std::string text);
         void clear();
         void serialize(const std::string& hdf) const;
@@ -215,6 +216,7 @@ namespace LRI::RCI {
 
         // Getters
         [[nodiscard]] const std::set<HardwareQualifier>& getRegisteredQuals() const;
+        [[nodiscard]] const std::map<HardwareQualifier, std::string>& getQualNames() const;
         [[nodiscard]] const std::string& getJSONText() const;
         [[nodiscard]] TargetUint getReportedTestStateChannel(TestStateChannels::Channels ch) const;
 

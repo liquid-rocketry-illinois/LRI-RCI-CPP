@@ -9,7 +9,7 @@ namespace LRI::RCI {
     // Add the qualifiers to track and their associated state pointer to the map
     BoolSensorViewer::BoolSensorViewer(const std::set<HardwareChannel>& quals, bool refreshButton,
                                        const EventLog* elog) :
-        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton) {
+        elog(elog ? elog : hwctrl::getELog()), refreshButton(refreshButton) {
         for(const auto& qual : quals) sensors[qual] = BoolSensorViewer::elog->getChannelUintData(qual);
     }
 
@@ -38,7 +38,7 @@ namespace LRI::RCI {
 
         // For each sensor, draw its little display thing
         for(const auto& [qual, data] : sensors) {
-            ImGui::PushID(qual.asString().c_str());
+            ImGui::PushID(qual.id);
 
             // Draw the little status square
             ImVec2 pos = ImGui::GetCursorScreenPos();
@@ -61,7 +61,7 @@ namespace LRI::RCI {
 
             // Display the name of the sensor and its value
             ImGui::SameLine();
-            ImGui::Text("%s (%d):", qual.name.c_str(), qual.id);
+            ImGui::Text("%s (%d):", elog->getQualNames().at(qual).c_str(), qual.id);
             ImGui::SameLine();
             if(statusColor == colors::ENABLEDi) {
                 ImGui::PushStyleColor(ImGuiCol_Text, colors::ENABLED);

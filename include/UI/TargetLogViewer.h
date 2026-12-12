@@ -13,7 +13,7 @@ namespace LRI::RCI {
         bool autoscroll = true;
 
     public:
-        explicit TargetLogViewer(const EventLog* elog = nullptr) : elog(elog ?: hwctrl::getELog()) {}
+        explicit TargetLogViewer(const EventLog* elog = nullptr) : elog(elog ? elog : hwctrl::getELog()) {}
         ~TargetLogViewer() override = default;
 
         // Overridden render function

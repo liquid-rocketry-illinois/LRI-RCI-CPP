@@ -378,7 +378,7 @@ namespace {
                         treeNodeOpen = ImGui::TreeNode(devclassToString(qual->devclass).c_str());
                     }
                     if(!treeNodeOpen) continue;
-                    if(ImGui::Selectable(qual->name.c_str(), i == selectedItem)) selectedItem = i;
+                    if(ImGui::Selectable(elog->getQualNames().at(*qual).c_str(), i == selectedItem)) selectedItem = i;
                 }
 
                 if(treeNodeOpen) ImGui::TreePop();
