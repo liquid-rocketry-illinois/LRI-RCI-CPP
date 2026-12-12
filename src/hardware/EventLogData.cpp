@@ -192,7 +192,7 @@ namespace LRI::RCI {
         }
     }
 
-    void EventLog::setJSONText(const std::string&& text) { jsonText = text; }
+    void EventLog::setJSONText(std::string text) { jsonText = std::move(text); }
 
     void EventLog::clear() {
         target.timestamps.clear();

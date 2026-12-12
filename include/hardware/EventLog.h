@@ -166,7 +166,7 @@ namespace LRI::RCI {
         ~EventLog() = default;
 
         void createDevice(const HardwareQualifier& qual);
-        void setJSONText(const std::string&& text);
+        void setJSONText(std::string text);
         void clear();
         void serialize(const std::string& hdf) const;
 
