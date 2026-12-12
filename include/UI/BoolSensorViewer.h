@@ -11,6 +11,8 @@
 // Viewer class for Bool Sensors
 namespace LRI::RCI {
     class BoolSensorViewer : public Renderable {
+        const EventLog* const elog;
+
         // If a refresh button should be rendered at the top of this module
         const bool refreshButton;
 
@@ -19,7 +21,8 @@ namespace LRI::RCI {
 
     public:
         // Constructor that takes in which sensors to track and if a refresh button should be rendered
-        explicit BoolSensorViewer(const std::set<HardwareChannel>& quals, bool refreshButton = false);
+        explicit BoolSensorViewer(const std::set<HardwareChannel>& quals, bool refreshButton = false,
+                                  const EventLog* elog = nullptr);
 
         // Rendering
         void render() override;

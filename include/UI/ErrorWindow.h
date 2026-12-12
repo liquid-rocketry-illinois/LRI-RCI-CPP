@@ -3,10 +3,15 @@
 
 #include "Renderable.h"
 
+#include "hardware/EventLog.h"
+#include "hardware/hwctrl.h"
+
 namespace LRI::RCI {
     class ErrorWindow : public Renderable {
+        const EventLog* const elog;
+
     public:
-        ErrorWindow() = default;
+        explicit ErrorWindow(const EventLog* elog = nullptr) : elog(elog ?: hwctrl::getELog()) {}
         ~ErrorWindow() override = default;
 
         void render() override;

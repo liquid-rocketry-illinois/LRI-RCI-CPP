@@ -7,9 +7,9 @@
 
 // Module for viewing and controlling test state
 namespace LRI::RCI {
-    TestStateViewer::TestStateViewer() :
-        inputHeartbeatRate(0), inputHeartbeatThresh(0), activeTest(0), dstream(false), doHeartbeats(false),
-        resetTimeOnTestStart(false) {}
+    TestStateViewer::TestStateViewer(const EventLog* elog) :
+        elog(elog ?: hwctrl::getELog()), inputHeartbeatRate(0), inputHeartbeatThresh(0), activeTest(0), dstream(false),
+        doHeartbeats(false), resetTimeOnTestStart(false) {}
 
     void TestStateViewer::render() {
         ImGui::PushID("TestStateViewer");
@@ -197,7 +197,7 @@ namespace LRI::RCI {
 
         if(ImGui::Button("Write Data To File")) {
             auto now = std::chrono::system_clock::now();
-            hwctrl::getELog()->serialize(std::format("{:%d-%m-%Y-%H-%M-%OS}.rci", now));
+            elog->serialize(std::format("{:%d-%m-%Y-%H-%M-%OS}.rci", now));
         }
 
         if(!hwctrl::isTargetReady()) ImGui::EndDisabled();

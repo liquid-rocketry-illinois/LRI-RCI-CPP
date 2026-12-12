@@ -7,7 +7,6 @@
 #include "hardware/hwctrl.h"
 #include "implot.h"
 #include "implot_internal.h"
-#include "improgress.h"
 
 // Module for displaying sensor values. Most complicated viewer class
 namespace LRI::RCI {
@@ -33,13 +32,13 @@ namespace LRI::RCI {
     }
 
     std::map<HardwareChannel, MultiSensorViewer::ChannelData>
-    MultiSensorViewer::makeChannelData(const std::vector<GraphData>& graphs) {
+    MultiSensorViewer::makeChannelData(const std::vector<GraphData>& graphs, const EventLog* elog) {
         std::map<HardwareChannel, ChannelData> data;
         for(const auto& graph : graphs) {
             for(const auto& ch : graph.channels) {
                 if(data.contains(ch)) continue;
                 data[ch] = {
-                    hwctrl::getELog()->getChannelFloatData(ch),
+                    elog->getChannelFloatData(ch),
                     std::format("{} {}", ch.name, GraphInfo::GRAPHINFO.at(ch.devclass).lines.at(ch.channel).legend)};
             }
         }
@@ -49,8 +48,9 @@ namespace LRI::RCI {
 
     // Store the abridged state
     // Add the qualifiers to track and their associated state pointer to the map
-    MultiSensorViewer::MultiSensorViewer(const std::vector<GraphData>& graphs) :
-        graphs(makeGraphMeta(graphs)), channelData(makeChannelData(graphs)) {}
+    MultiSensorViewer::MultiSensorViewer(const std::vector<GraphData>& graphs, const EventLog* elog) :
+        elog(elog ?: hwctrl::getELog()), graphs(makeGraphMeta(graphs)),
+        channelData(makeChannelData(graphs, MultiSensorViewer::elog)) {}
 
     void MultiSensorViewer::render() {
         ImGui::PushID("SensorViewer");

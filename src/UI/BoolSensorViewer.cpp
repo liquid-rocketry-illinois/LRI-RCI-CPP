@@ -7,9 +7,10 @@
 // Module for viewing the BoolSensor states
 namespace LRI::RCI {
     // Add the qualifiers to track and their associated state pointer to the map
-    BoolSensorViewer::BoolSensorViewer(const std::set<HardwareChannel>& quals, bool refreshButton) :
-        refreshButton(refreshButton) {
-        for(const auto& qual : quals) sensors[qual] = hwctrl::getELog()->getChannelUintData(qual);
+    BoolSensorViewer::BoolSensorViewer(const std::set<HardwareChannel>& quals, bool refreshButton,
+                                       const EventLog* elog) :
+        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton) {
+        for(const auto& qual : quals) sensors[qual] = BoolSensorViewer::elog->getChannelUintData(qual);
     }
 
     void BoolSensorViewer::render() {

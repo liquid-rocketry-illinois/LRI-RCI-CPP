@@ -7,10 +7,11 @@
 // Module for viewing and controlling simple actuators
 namespace LRI::RCI {
     // Add the qualifiers to track and their associated state pointer to the map
-    DiscreteActuatorViewer::DiscreteActuatorViewer(const std::set<HardwareQualifier>& quals, const bool refreshButton) :
-        refreshButton(refreshButton), evilMode(false), prevChordState(false) {
+    DiscreteActuatorViewer::DiscreteActuatorViewer(const std::set<HardwareQualifier>& quals, const bool refreshButton,
+                                                   const EventLog* elog) :
+        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton), evilMode(false), prevChordState(false) {
         for(const auto& qual : quals) {
-            acts[qual] = hwctrl::getELog()->getActuatorUintData(qual);
+            acts[qual] = DiscreteActuatorViewer::elog->getActuatorUintData(qual);
             hwctrl::refresh(qual);
         }
     }

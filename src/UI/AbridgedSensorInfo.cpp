@@ -4,12 +4,12 @@
 #include "hardware/hwctrl.h"
 
 namespace LRI::RCI {
-    AbridgedSensorViewer::AbridgedSensorViewer(const std::vector<std::vector<HardwareChannel>>& sensors) :
-        sensors(sensors) {
+    AbridgedSensorViewer::AbridgedSensorViewer(const std::vector<std::vector<HardwareChannel>>& sensors,
+                                               const EventLog* elog) : elog(elog ?: hwctrl::getELog()), sensors(sensors) {
         for(const auto& sensorset : sensors) {
             for(const auto& qual : sensorset) {
                 if(data.contains(qual)) continue;
-                data[qual] = hwctrl::getELog()->getChannelFloatData(qual);
+                data[qual] = AbridgedSensorViewer::elog->getChannelFloatData(qual);
             }
         }
     }

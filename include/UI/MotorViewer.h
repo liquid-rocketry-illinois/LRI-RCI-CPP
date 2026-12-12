@@ -16,12 +16,14 @@ namespace LRI::RCI {
             float input;
         };
 
+        const EventLog* const elog;
         const bool refreshButton;
 
         std::map<HardwareQualifier, SData> states;
 
     public:
-        explicit MotorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton);
+        explicit MotorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton,
+                             const EventLog* elog = nullptr);
         ~MotorViewer() override = default;
 
         void render() override;

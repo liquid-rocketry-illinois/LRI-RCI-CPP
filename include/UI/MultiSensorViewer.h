@@ -31,13 +31,15 @@ namespace LRI::RCI {
         };
 
         static std::vector<GraphMeta> makeGraphMeta(const std::vector<GraphData>& graphs);
-        static std::map<HardwareChannel, ChannelData> makeChannelData(const std::vector<GraphData>& graphs);
+        static std::map<HardwareChannel, ChannelData> makeChannelData(const std::vector<GraphData>& graphs,
+                                                                      const EventLog* elog);
 
+        const EventLog* const elog;
         const std::vector<GraphMeta> graphs;
         const std::map<HardwareChannel, ChannelData> channelData;
 
     public:
-        explicit MultiSensorViewer(const std::vector<GraphData>& graphs);
+        explicit MultiSensorViewer(const std::vector<GraphData>& graphs, const EventLog* elog = nullptr);
         ~MultiSensorViewer() override = default;
 
         // Overridden render function

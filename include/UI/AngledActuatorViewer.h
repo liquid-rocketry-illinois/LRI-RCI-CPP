@@ -13,6 +13,8 @@ namespace LRI::RCI {
 
     // Viewer class for Angled Actuators
     class AngledActuatorViewer : public Renderable {
+        const EventLog* const elog;
+
         // Whether to render a refresh button
         const bool refreshButton;
 
@@ -23,7 +25,8 @@ namespace LRI::RCI {
         std::map<HardwareQualifier, float> setpoints;
 
     public:
-        explicit AngledActuatorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton = false);
+        explicit AngledActuatorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton = false,
+                                      const EventLog* elog = nullptr);
         void render() override;
         ~AngledActuatorViewer() override = default;
     };

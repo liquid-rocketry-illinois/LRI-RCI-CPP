@@ -6,11 +6,12 @@
 #include "hardware/hwctrl.h"
 
 namespace LRI::RCI {
-    AngledActuatorViewer::AngledActuatorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton) :
-        refreshButton(refreshButton) {
+    AngledActuatorViewer::AngledActuatorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton,
+                                               const EventLog* elog) :
+        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton) {
         for(const auto& qual : quals) {
             HardwareChannel tempch = {qual, 0};
-            actuators[qual] = hwctrl::getELog()->getChannelFloatData(tempch);
+            actuators[qual] = AngledActuatorViewer::elog->getChannelFloatData(tempch);
         }
     }
 

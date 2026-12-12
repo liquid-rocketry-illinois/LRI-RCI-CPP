@@ -24,6 +24,8 @@ namespace LRI::RCI {
             RCP_StepperControlMode mode = RCP_STEPPER_ABSOLUTE_POS_CONTROL;
         };
 
+        const EventLog* const elog;
+
         // If a refresh button should be shown at the top
         const bool refreshButton;
 
@@ -31,7 +33,8 @@ namespace LRI::RCI {
         std::map<HardwareQualifier, SData> steppers;
 
     public:
-        explicit StepperViewer(const std::set<HardwareQualifier>& quals, bool refreshButton = false);
+        explicit StepperViewer(const std::set<HardwareQualifier>& quals, bool refreshButton = false,
+                               const EventLog* elog = nullptr);
         ~StepperViewer() override = default;
 
         // Overridden render function

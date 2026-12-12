@@ -6,10 +6,10 @@
 #include "hardware/hwctrl.h"
 
 namespace LRI::RCI {
-    MotorViewer::MotorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton) :
-        refreshButton(refreshButton) {
+    MotorViewer::MotorViewer(const std::set<HardwareQualifier>& quals, bool refreshButton, const EventLog* elog) :
+        elog(elog ?: hwctrl::getELog()), refreshButton(refreshButton) {
         for(const auto& qual : quals) {
-            states[qual] = {hwctrl::getELog()->getActuatorFloatData(qual), 0};
+            states[qual] = {MotorViewer::elog->getActuatorFloatData(qual), 0};
         }
     }
 

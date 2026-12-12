@@ -18,7 +18,7 @@ namespace LRI::RCI {
             return;
         }
 
-        for(const auto& error : *hwctrl::getELog()->getErrors()) {
+        for(const auto& error : *elog->getErrors()) {
             std::string errstr = std::format("[{:%H-%M-%OS}] [{}] {}", tpFromHt(error.htime),
                                              error.level == Error::LWARNING ? "WARNING" : "ERROR", error.error);
 

@@ -2,14 +2,19 @@
 #define TESTSTATEVIEWER_H
 
 #include "Renderable.h"
+
 #include "utils.h"
+
+#include "hardware/EventLog.h"
+#include "hardware/hwctrl.h"
 
 namespace LRI::RCI {
     // A window module for controlling the test state of the target
     class TestStateViewer : public Renderable {
+        const EventLog* const elog;
         // The in-modification values for test state
         int inputHeartbeatRate;
-        float inputHeartbeatThresh{};
+        float inputHeartbeatThresh;
         uint8_t activeTest;
         bool dstream;
         bool doHeartbeats;
@@ -20,7 +25,7 @@ namespace LRI::RCI {
         StopWatch dResetTimer;
 
     public:
-        TestStateViewer();
+        explicit TestStateViewer(const EventLog* elog = nullptr);
         ~TestStateViewer() override = default;
 
         // Overridden render function

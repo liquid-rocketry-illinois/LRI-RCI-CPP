@@ -20,6 +20,7 @@ namespace LRI::RCI {
             std::vector<float> autofitTimes;
         };
 
+        const EventLog* const elog;
         const bool showControls;
         const bool useTreenodes;
 
