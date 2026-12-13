@@ -1,4 +1,4 @@
-#include "hardware/EventLog.h"
+#include "data/EventLog.h"
 
 #include <filesystem>
 #include <format>

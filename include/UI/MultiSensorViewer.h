@@ -7,7 +7,7 @@
 
 #include "Renderable.h"
 
-#include "hardware/EventLog.h"
+#include "data/EventLog.h"
 #include "hardware/HardwareQualifier.h"
 
 namespace LRI::RCI {

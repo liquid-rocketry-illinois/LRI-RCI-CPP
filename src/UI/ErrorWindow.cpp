@@ -2,7 +2,6 @@
 
 #include "UI/ErrorWindow.h"
 #include "UI/gutils.h"
-#include "hardware/EventLog.h"
 #include "hardware/hwctrl.h"
 
 namespace LRI::RCI {

@@ -4,8 +4,8 @@
 
 #include <format>
 #include <utility>
+
 #include "UI/SensorViewer.h"
-#include "hardware/EventLog.h"
 #include "implot_internal.h"
 #include "nfd_helper.h"
 

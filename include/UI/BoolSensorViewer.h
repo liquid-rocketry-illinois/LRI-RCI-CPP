@@ -4,8 +4,8 @@
 #include <map>
 #include <set>
 
+#include "data/EventLog.h"
 #include "Renderable.h"
-#include "hardware/EventLog.h"
 #include "hardware/HardwareQualifier.h"
 
 // Viewer class for Bool Sensors

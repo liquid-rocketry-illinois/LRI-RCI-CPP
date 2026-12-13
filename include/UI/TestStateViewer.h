@@ -5,8 +5,7 @@
 
 #include "utils.h"
 
-#include "hardware/EventLog.h"
-#include "hardware/hwctrl.h"
+#include "data/EventLog.h"
 
 namespace LRI::RCI {
     // A window module for controlling the test state of the target

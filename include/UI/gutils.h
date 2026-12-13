@@ -9,7 +9,7 @@
 #include "imgui.h"
 #include "implot.h"
 
-#include "hardware/EventLog.h"
+#include "data/EventLog.h"
 #include "hardware/HardwareQualifier.h"
 
 namespace LRI::RCI {

@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "HardwareQualifier.h"
+#include "hardware/HardwareQualifier.h"
 #include "RCP_Host/RCP_Host.h"
 
 namespace LRI::RCI {

@@ -1,10 +1,9 @@
 #ifndef LRI_CONTROL_PANEL_HWCTRL_H
 #define LRI_CONTROL_PANEL_HWCTRL_H
 
-#include <set>
 #include <vector>
 
-#include "hardware/EventLog.h"
+#include "data/EventLog.h"
 #include "hardware/json.h"
 
 #include "interfaces/RCP_Interface.h"

@@ -3,7 +3,7 @@
 
 #include "Renderable.h"
 
-#include "hardware/EventLog.h"
+#include "data/EventLog.h"
 #include "hardware/hwctrl.h"
 
 namespace LRI::RCI {

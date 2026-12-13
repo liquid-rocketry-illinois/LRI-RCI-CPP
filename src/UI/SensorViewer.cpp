@@ -4,7 +4,6 @@
 #include "UI/SensorViewer.h"
 
 #include "UI/gutils.h"
-#include "hardware/EventLog.h"
 #include "hardware/hwctrl.h"
 #include "implot.h"
 #include "improgress.h"
