@@ -131,6 +131,8 @@ namespace LRI::RCI {
         using TareList = std::vector<TareReq>;
 
     private:
+        friend class ELogBuilder;
+
         struct {
             // Timestamps are stored separately from the data channel data, since for up to 4 channels in one single
             // device, we would be storing the time information 4 separate times. Timepoints are associated to
