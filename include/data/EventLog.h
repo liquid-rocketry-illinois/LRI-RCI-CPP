@@ -130,10 +130,8 @@ namespace LRI::RCI {
         using ErrorList = std::vector<Error>;
         using TareList = std::vector<TareReq>;
 
-    private:
-        friend class ELogBuilder;
-
-        struct {
+    protected:
+        struct TargetData {
             // Timestamps are stored separately from the data channel data, since for up to 4 channels in one single
             // device, we would be storing the time information 4 separate times. Timepoints are associated to
             // datapoints based on array index, since all datapoints are added to along with the time point at the
@@ -141,9 +139,10 @@ namespace LRI::RCI {
             std::map<HardwareQualifier, std::vector<CombinedTime>> timestamps;
             std::map<HardwareChannel, std::vector<float>> floats;
             std::map<HardwareChannel, std::vector<uint8_t>> uints;
+            std::vector<uint8_t> rxbytes;
         } target;
 
-        struct {
+        struct HostData {
             std::map<HardwareQualifier, std::vector<HostTime>> acttimestamps;
             std::map<HardwareQualifier, std::vector<std::string>> strings; // For prompts and logs
             std::map<HardwareQualifier, std::vector<uint8_t>> act_uints;
@@ -154,19 +153,21 @@ namespace LRI::RCI {
 
             TareList tares;
             ReadRequestsList readReqs;
+            std::vector<uint8_t> txbytes;
         } host;
 
-        ErrorList errors;
-        std::vector<uint8_t> rxbytes;
-        std::vector<uint8_t> txbytes;
-        std::set<HardwareQualifier> registeredQuals;
-        std::map<HardwareQualifier, std::string> qualNames;
-        std::string jsonText;
+        struct Meta {
+            ErrorList errors;
+            std::set<HardwareQualifier> registeredQuals;
+            std::map<HardwareQualifier, std::string> qualNames;
+            std::string jsonText;
+        } meta;
 
     public:
         EventLog();
-        explicit EventLog(const std::filesystem::path& hdf);
         ~EventLog() = default;
+
+        static EventLog* fromFile(const std::filesystem::path& hdf);
 
         void createDevice(const HardwareQualifier& qual, std::string name);
         void setJSONText(std::string text);

@@ -115,6 +115,7 @@ add_executable(LRI_control_panel
         src/data/EventLogData.cpp
         src/data/hdf_utils.cpp
         src/data/serializers/EventLog/serialize.cpp
+        src/data/serializers/EventLog/1.cpp
 
         # (technically) Platform specific
         src/WindowsEmbeddedResource.cpp

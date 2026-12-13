@@ -431,7 +431,7 @@ namespace {
 
                 if(fpr.state == FilePickResult::SUCCESS) {
                     try {
-                        EventLog* elog = new EventLog(fpr.outpath);
+                        EventLog* elog = EventLog::fromFile(fpr.outpath);
                         owner->setWindowlets(new HDFViewerWTF(owner, "Log Viewer"), {new HDFViewer(elog)});
                         msg = "";
                     }

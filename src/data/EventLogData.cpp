@@ -72,13 +72,13 @@ namespace LRI::RCI {
     }
 
     void EventLog::createDevice(const HardwareQualifier& qual, std::string name) {
-        if(registeredQuals.contains(qual)) {
+        if(meta.registeredQuals.contains(qual)) {
             addError(Error::LWARNING, "Repeated hardware qualifier: {}", qual);
             return;
         }
 
-        registeredQuals.emplace(qual);
-        qualNames.emplace(qual, std::move(name));
+        meta.registeredQuals.emplace(qual);
+        meta.qualNames.emplace(qual, std::move(name));
 
         HardwareChannel ch{qual, 0};
 
@@ -192,7 +192,7 @@ namespace LRI::RCI {
         }
     }
 
-    void EventLog::setJSONText(std::string text) { jsonText = std::move(text); }
+    void EventLog::setJSONText(std::string text) { meta.jsonText = std::move(text); }
 
     void EventLog::clear() {
         target.timestamps.clear();
@@ -347,23 +347,23 @@ namespace LRI::RCI {
 
     void EventLog::addTare(const HardwareChannel& ch, float off) { host.tares.emplace_back(getHostTime(), ch, off); }
 
-    void EventLog::addError(const Error& e) { errors.push_back(e); }
-    void EventLog::addError(Error&& e) { errors.emplace_back(e); }
+    void EventLog::addError(const Error& e) { meta.errors.push_back(e); }
+    void EventLog::addError(Error&& e) { meta.errors.emplace_back(e); }
 
     void EventLog::addReceived(const void* data, size_t length) {
         const uint8_t* udata = static_cast<const uint8_t*>(data);
-        rxbytes.insert(rxbytes.end(), udata, udata + length);
+        target.rxbytes.insert(target.rxbytes.end(), udata, udata + length);
     }
 
     void EventLog::addSent(const void* data, size_t length) {
         const uint8_t* udata = static_cast<const uint8_t*>(data);
-        txbytes.insert(txbytes.end(), udata, udata + length);
+        host.txbytes.insert(host.txbytes.end(), udata, udata + length);
     }
 
     // Getters
-    const std::set<HardwareQualifier>& EventLog::getRegisteredQuals() const { return registeredQuals; }
-    const std::map<HardwareQualifier, std::string>& EventLog::getQualNames() const { return qualNames; }
-    const std::string& EventLog::getJSONText() const { return jsonText; }
+    const std::set<HardwareQualifier>& EventLog::getRegisteredQuals() const { return meta.registeredQuals; }
+    const std::map<HardwareQualifier, std::string>& EventLog::getQualNames() const { return meta.qualNames; }
+    const std::string& EventLog::getJSONText() const { return meta.jsonText; }
 
     EventLog::TargetUint EventLog::getReportedTestStateChannel(Channels ch) const {
         HardwareChannel channel{TEST_STATE, ch};
@@ -478,7 +478,7 @@ namespace LRI::RCI {
 
     const EventLog::ReadRequestsList* EventLog::getReadRequests() const { return &host.readReqs; }
 
-    const EventLog::UintList* EventLog::getRXBytes() const { return &rxbytes; }
-    const EventLog::UintList* EventLog::getTXBytes() const { return &txbytes; }
-    const EventLog::ErrorList* EventLog::getErrors() const { return &errors; }
+    const EventLog::UintList* EventLog::getRXBytes() const { return &target.rxbytes; }
+    const EventLog::UintList* EventLog::getTXBytes() const { return &host.txbytes; }
+    const EventLog::ErrorList* EventLog::getErrors() const { return &meta.errors; }
 } // namespace LRI::RCI
