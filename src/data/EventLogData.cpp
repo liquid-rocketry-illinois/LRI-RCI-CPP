@@ -8,7 +8,6 @@ namespace LRI::RCI {
     constexpr size_t DATA_VEC_INIT_SIZE = 5000;
     constexpr size_t ACT_VEC_INIT_SIZE = 25;
 
-
     namespace TestStateChannels {
         const HardwareChannel TEST_STATE{RCP_DEVCLASS_TEST_STATE, 0, 0};
         const HardwareQualifier TARGET_LOG{RCP_DEVCLASS_TARGET_LOG, 0};

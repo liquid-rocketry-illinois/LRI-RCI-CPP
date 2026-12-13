@@ -108,10 +108,13 @@ add_executable(LRI_control_panel
         src/interfaces/VirtualPort.cpp
 
         # Hardware classes
-        src/data/EventLogData.cpp
-        src/data/EventLogSerializer.cpp
         src/hardware/hwctrl.cpp
         src/hardware/json.cpp
+
+        # Data classes
+        src/data/EventLogData.cpp
+        src/data/hdf_utils.cpp
+        src/data/serializers/EventLog/Serialize.cpp
 
         # (technically) Platform specific
         src/WindowsEmbeddedResource.cpp
