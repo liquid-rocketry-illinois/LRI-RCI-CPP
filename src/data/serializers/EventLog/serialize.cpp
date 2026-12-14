@@ -228,8 +228,8 @@ namespace LRI::RCI {
         std::sort(squals.begin(), squals.end());
         hdf::vectorIntoH5(file(), "registeredQuals", squals, hwq_t);
 
-        hdf::strIntoH5(file(), "tconfig", meta.jsonText, vstr_t);
-        hdf::strIntoH5(file(), "format", "0", vstr_t);
+        hdf::addScalarAttribute(file(), "format", hdf::LATEST_FMT_VER, htime_t);
+        hdf::addScalarAttribute(file(), "tconfig", meta.jsonText, vstr_t);
 
         std::vector<hdf::SerializableError> serrs;
         const ErrorList* el = getErrors();
@@ -243,14 +243,16 @@ namespace LRI::RCI {
 
     EventLog* EventLog::fromFile(const std::filesystem::path& hdf) {
         hdf::Type vstr_t = hdf::TypeMaker<const char*>::makeType();
+        hdf::Type fver_t = hdf::TypeMaker<hdf::FormatVersion>::makeType();
 
         hdf::File file{H5Fopen(hdf.string().c_str(), H5F_ACC_RDONLY, H5P_DEFAULT)};
+        if(file() < 0) throw std::runtime_error("cant open file");
 
-        std::string fver;
-        hdf::strFromH5(file(), "format", fver, vstr_t);
+        hdf::FormatVersion fver;
+        hdf::getScalarAttribute(file(), "format", fver, fver_t);
 
         // Dispatch to the correct version handler
-        if(fver != "0") throw std::runtime_error("bad version");
+        if(fver != 1) throw std::runtime_error("bad version");
 
         return new EventLogBuilder_F1(file);
     }
@@ -261,8 +263,8 @@ namespace LRI::RCI {
 HDF Format:
 root/
  |- registeredQuals (qual type)
- |- tconfig (string)
- |- format (string) = "0"
+ |- tconfig (string, attribute)
+ |- format (u64, attribute) = 1
  |- errors
  |- host/
    |- txdata (uint8)

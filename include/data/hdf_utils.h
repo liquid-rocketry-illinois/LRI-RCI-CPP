@@ -11,6 +11,9 @@
 
 namespace LRI::RCI::hdf {
     using HidCloseFunction = herr_t (*)(hid_t);
+    using FormatVersion = size_t;
+
+    constexpr FormatVersion LATEST_FMT_VER = 1;
 
     template<HidCloseFunction cfunc>
     class Whid_t {
@@ -92,6 +95,7 @@ namespace LRI::RCI::hdf {
     using Type = Whid_t<H5Tclose>;
     using Group = Whid_t<H5Gclose>;
     using File = Whid_t<H5Fclose>;
+    using Attribute = Whid_t<H5Aclose>;
 
     void checkDSetType(const DSet& dset, const Type& type);
     std::vector<const char*> cstrVector(const std::vector<std::string>& v);
@@ -111,6 +115,12 @@ namespace LRI::RCI::hdf {
         }
     };
 
+    // Doubles as the HostTime implementation
+    template<>
+    struct TypeMaker<FormatVersion> {
+        static Type makeType() { return Type{H5Tcopy(H5T_NATIVE_UINT64)}; }
+    };
+
     template<>
     struct TypeMaker<uint8_t> {
         static Type makeType() { return Type{H5Tcopy(H5T_NATIVE_UINT8)}; }
@@ -119,11 +129,6 @@ namespace LRI::RCI::hdf {
     template<>
     struct TypeMaker<float> {
         static Type makeType() { return Type{H5Tcopy(H5T_NATIVE_FLOAT)}; }
-    };
-
-    template<>
-    struct TypeMaker<HostTime> {
-        static Type makeType() { return Type{H5Tcopy(H5T_NATIVE_UINT64)}; }
     };
 
     template<>
@@ -230,6 +235,26 @@ namespace LRI::RCI::hdf {
 
     template<>
     void vectorFromH5<std::string>(hid_t location, const char* name, std::vector<std::string>& data, const Type& type);
+
+    template<typename T>
+    void addScalarAttribute(hid_t location, const char* name, const T& data, const Type& type) {
+        Space space{H5Screate(H5S_SCALAR)};
+        Attribute attr{H5Acreate(location, name, type(), space(), H5P_DEFAULT, H5P_DEFAULT)};
+        H5Awrite(attr(), type(), &data);
+    }
+
+    template<>
+    void addScalarAttribute(hid_t location, const char* name, const std::string& data, const Type& type);
+
+    template<typename T>
+    void getScalarAttribute(hid_t location, const char* name, T& data, const Type& type) {
+        Attribute attr{H5Aopen(location, name, H5P_DEFAULT)};
+        if(attr() < 0) throw std::runtime_error("cant find attribute");
+        if(H5Aread(attr(), type(), &data) < 0) throw std::runtime_error("bad h5a read");
+    }
+
+    template<>
+    void getScalarAttribute(hid_t location, const char* name, std::string& data, const Type& type);
 } // namespace LRI::RCI::hdf
 
 #endif // LRI_CONTROL_PANEL_HDF_UTILS_H

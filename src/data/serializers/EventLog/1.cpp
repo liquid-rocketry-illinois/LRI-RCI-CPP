@@ -25,7 +25,7 @@ namespace LRI::RCI {
         hdf::Type htime_t = hdf::TypeMaker<HostTime>::makeType();
         hdf::Type serr_t = hdf::TypeMaker<hdf::SerializableError>::makeType(htime_t, vstr_t);
 
-        hdf::strFromH5(file(), "tconfig", meta.jsonText, vstr_t);
+        hdf::getScalarAttribute(file(), "tconfig", meta.jsonText, vstr_t);
 
         std::vector<hdf::SerializableError> serrs;
         hdf::vectorFromH5(file(), "errors", serrs, serr_t);

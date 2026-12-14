@@ -57,4 +57,21 @@ namespace LRI::RCI::hdf {
             H5Treclaim(type(), space(), H5P_DEFAULT, &cstrv[0]);
         }
     }
+
+    template<>
+    void addScalarAttribute(hid_t location, const char* name, const std::string& data, const Type& type) {
+        Space space{H5Screate(H5S_SCALAR)};
+        Attribute attr{H5Acreate(location, name, type(), space(), H5P_DEFAULT, H5P_DEFAULT)};
+        const char* cstr = data.c_str();
+        H5Awrite(attr(), type(), &cstr);
+    }
+
+    template<>
+    void getScalarAttribute(hid_t location, const char* name, std::string& data, const Type& type) {
+        Attribute attr{H5Aopen(location, name, H5P_DEFAULT)};
+        const char* cstr;
+        H5Aread(attr(), type(), &cstr);
+        data = std::string(cstr);
+        H5Treclaim(type(), H5Aget_space(attr()), H5P_DEFAULT, &cstr);
+    }
 } // namespace LRI::RCI::hdf
