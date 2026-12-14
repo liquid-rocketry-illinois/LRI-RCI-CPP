@@ -28,6 +28,7 @@ namespace {
         }
 
         void menuPopupElements() override {
+            WindowTitlebarFunctions::menuPopupElements();
             if(ImGui::Button("Close")) owner->resetWindowlets();
         }
     };

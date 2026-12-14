@@ -22,27 +22,21 @@
 #include "UI/TargetChooser.h"
 #include "utils.h"
 
-// Some helpers for setting up WModules
-namespace {
-    using namespace LRI::RCI;
-
-    class : public WindowTitlebarFunctions {
-    public:
-        void extraTitlebarElements(float textY) override {
-            ImGui::SetCursorPosY(textY);
-            ImGui::Text("No Open Target " ICON_VS_ROCKET);
-        }
-
-        void menuPopupElements() override {
-            if(ImGui::Button("Open Exports")) {
-                openExportsFolder();
-                ImGui::CloseCurrentPopup();
-            }
-        }
-    } defaultTitlebarFunctions;
-} // namespace
-
 namespace LRI::RCI {
+    void WindowTitlebarFunctions::extraTitlebarElements(float textY) {
+        ImGui::SetCursorPosY(textY);
+        ImGui::Text("No Open Target " ICON_VS_ROCKET);
+    }
+
+    void WindowTitlebarFunctions::menuPopupElements() {
+        if(ImGui::Button("Open Exports")) {
+            openExportsFolder();
+            ImGui::CloseCurrentPopup();
+        }
+    }
+
+    static WindowTitlebarFunctions defaultTitlebarFunctions;
+
     Window::Window() :
         window(nullptr), oldProc(nullptr), wtf(&defaultTitlebarFunctions), defaultWindowletsActive(true),
         debugChordPrev(false), showDebug(false) {

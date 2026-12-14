@@ -45,8 +45,8 @@ namespace LRI::RCI {
 
     class WindowTitlebarFunctions {
     public:
-        virtual void extraTitlebarElements(float textY) = 0;
-        virtual void menuPopupElements() = 0;
+        virtual void extraTitlebarElements(float textY);
+        virtual void menuPopupElements();
         virtual bool lockCloseButton() { return false; }
 
         WindowTitlebarFunctions() = default;

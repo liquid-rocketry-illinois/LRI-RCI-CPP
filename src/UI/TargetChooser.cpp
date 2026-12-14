@@ -334,10 +334,7 @@ namespace {
         }
 
         void menuPopupElements() override {
-            if(ImGui::Button("Open Exports")) {
-                openExportsFolder();
-                ImGui::CloseCurrentPopup();
-            }
+            WindowTitlebarFunctions::menuPopupElements();
 
             ImGui::Separator();
 
