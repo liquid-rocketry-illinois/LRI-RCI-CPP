@@ -1,9 +1,13 @@
 #include "data/hdf_utils.h"
 
+#include <Windows.h>
+#include <corecrt_io.h>
+#include <fcntl.h>
+
 namespace LRI::RCI::hdf {
     void checkDSetType(const DSet& dset, const Type& type) {
         hid_t dtype = H5Dget_type(dset());
-        if(!H5Tequal(dtype, type())) throw std::runtime_error(std::format("Type mismatch"));
+        if(!H5Tequal(dtype, type())) throw TypeMismatch();
     }
 
     std::vector<const char*> cstrVector(const std::vector<std::string>& v) {
@@ -24,9 +28,9 @@ namespace LRI::RCI::hdf {
     void strFromH5(const DSet& dset, std::string& str, const Type& vstr) {
         Space space{H5Dget_space(dset())};
         hsize_t dim = H5Sget_simple_extent_ndims(space());
-        if(dim != 1) throw std::runtime_error("dim");
+        if(dim != 1) throw DimensionMismatch(1, dim);
         H5Sget_simple_extent_dims(space(), &dim, nullptr);
-        if(dim != 1) throw std::runtime_error("dim");
+        if(dim != 1) throw DimensionMismatch(1, dim);
         char* rstr;
         H5Dread(dset(), vstr(), H5S_ALL, H5S_ALL, H5P_DEFAULT, &rstr);
         str = std::string(rstr, strlen(rstr));
@@ -42,11 +46,11 @@ namespace LRI::RCI::hdf {
     template<>
     void vectorFromH5<std::string>(hid_t location, const char* name, std::vector<std::string>& data, const Type& type) {
         DSet dset{H5Dopen(location, name, H5P_DEFAULT)};
-        if(dset() < 0) throw std::runtime_error(std::format("Cant open dset {}", name));
+        if(dset() < 0) throw ElementNE(name);
         checkDSetType(dset, type);
         Space space{H5Dget_space(dset())};
         hsize_t dim = H5Sget_simple_extent_ndims(space());
-        if(dim != 1) throw std::runtime_error("dim error vectorFromH5<std::string>");
+        if(dim != 1) throw DimensionMismatch(1, dim);
         H5Sget_simple_extent_dims(space(), &dim, nullptr);
         data.reserve(dim);
         if(dim > 0) {
@@ -69,9 +73,30 @@ namespace LRI::RCI::hdf {
     template<>
     void getScalarAttribute(hid_t location, const char* name, std::string& data, const Type& type) {
         Attribute attr{H5Aopen(location, name, H5P_DEFAULT)};
+        if(attr() < 0) throw ElementNE(name);
         const char* cstr;
         H5Aread(attr(), type(), &cstr);
         data = std::string(cstr);
         H5Treclaim(type(), H5Aget_space(attr()), H5P_DEFAULT, &cstr);
     }
+
+    void disableHDFErrorPrinting() {
+#ifndef RCIDEBUG
+        H5Eset_auto(H5E_DEFAULT, nullptr, nullptr);
+#endif
+    }
+
+    FILE* createHDFOutputStream() {
+        char temp[MAX_PATH + 1];
+        GetTempPath(MAX_PATH + 1, temp);
+        char tempFilePath[MAX_PATH + 1];
+        GetTempFileName(temp, "", 0, tempFilePath);
+        HANDLE handle = CreateFile(tempFilePath, GENERIC_READ | GENERIC_WRITE, 0, nullptr, CREATE_NEW,
+                                   FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+        int fd = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_RDWR);
+
+        return _fdopen(fd, "r+");
+    }
+
+    FILE* HDFError::hdfprinter = nullptr;
 } // namespace LRI::RCI::hdf

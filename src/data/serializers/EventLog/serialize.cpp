@@ -36,7 +36,7 @@ namespace {
         hdf::Group group{H5Gcreate(hostG(), "00", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
         for(const auto& c : TestStateChannels::ALL_HCH) {
             if(c == TestStateChannels::H_TEST_ID) continue;
-            hdf::Group idg{H5Gcreate(group(), ToHex(c), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
+            hdf::Group idg{H5Gcreate(group(), ToHex(c).c_str(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
             EventLog::HostUint hudata = elog->getHostTestStateChannel(c);
             hdf::Space space = hdf::spaceFromVector(*hudata.times);
             hdf::vectorIntoH5(idg(), "times", *hudata.times, htime_t, space);
@@ -61,11 +61,11 @@ namespace {
             if(qual.devclass >= RCP_DEVCLASS_TARGET_LOG) continue;
 
             if(qual.devclass != prevClass) {
-                group = hdf::Group{H5Gcreate(hostG(), ToHex(qual.devclass), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
+                group = hdf::Group{H5Gcreate(hostG(), ToHex(qual.devclass).c_str(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
                 prevClass = qual.devclass;
             }
 
-            hdf::Group idg{H5Gcreate(group(), ToHex(qual.id), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
+            hdf::Group idg{H5Gcreate(group(), ToHex(qual.id).c_str(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
 
             switch(qual.devclass) {
             case RCP_DEVCLASS_DISCRETE_ACTUATOR: {
@@ -122,7 +122,7 @@ namespace {
         hdf::vectorIntoH5(group(), "times", *testData.times, ctime_t, space);
         for(const auto& c : TestStateChannels::ALL_TCH) {
             testData = elog->getTestInformation(c);
-            hdf::vectorIntoH5(group(), ToHex(c), *testData.values, u8_t, space);
+            hdf::vectorIntoH5(group(), ToHex(c).c_str(), *testData.values, u8_t, space);
         }
 
         group = hdf::Group{H5Gcreate(targetG(), "03", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
@@ -148,11 +148,11 @@ namespace {
             // contiguous stream
 
             if(qual.devclass != prevclass) {
-                group = hdf::Group{H5Gcreate(targetG(), ToHex(qual.devclass), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
+                group = hdf::Group{H5Gcreate(targetG(), ToHex(qual.devclass).c_str(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
                 prevclass = qual.devclass;
             }
 
-            hdf::Group idg{H5Gcreate(group(), U8ToHex(qual.id), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
+            hdf::Group idg{H5Gcreate(group(), U8ToHex(qual.id).c_str(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
 
             // The worst switch youve ever seen, all to dispatch based on the underlying devclass type
             switch(qual.devclass) {
@@ -164,7 +164,7 @@ namespace {
                 hdf::vectorIntoH5(idg(), "times", *data.times, ctime_t, space);
 
                 while(data.times != nullptr) {
-                    hdf::vectorIntoH5(idg(), ToHex(ch.channel), *data.values, u8_t, space);
+                    hdf::vectorIntoH5(idg(), ToHex(ch.channel).c_str(), *data.values, u8_t, space);
                     ch.channel++;
                     data = elog->getChannelUintData(ch);
                 }
@@ -196,7 +196,7 @@ namespace {
                 hdf::vectorIntoH5(idg(), "times", *data.times, ctime_t, space);
 
                 while(data.times != nullptr) {
-                    hdf::vectorIntoH5(idg(), ToHex(ch.channel), *data.values, float_t, space);
+                    hdf::vectorIntoH5(idg(), ToHex(ch.channel).c_str(), *data.values, float_t, space);
                     ch.channel++;
                     data = elog->getChannelFloatData(ch);
                 }
@@ -221,6 +221,7 @@ namespace LRI::RCI {
         std::filesystem::path hdfPath = getRoamingFolder() / "exports" / hdf;
 
         hdf::File file{H5Fcreate(hdfPath.string().c_str(), H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT)};
+        if(file() < 0) throw hdf::FileIOError(hdfPath);
 
         std::vector<hdf::SerializableHWQ> squals;
         squals.reserve(meta.registeredQuals.size());
@@ -246,14 +247,14 @@ namespace LRI::RCI {
         hdf::Type fver_t = hdf::TypeMaker<hdf::FormatVersion>::makeType();
 
         hdf::File file{H5Fopen(hdf.string().c_str(), H5F_ACC_RDONLY, H5P_DEFAULT)};
-        if(file() < 0) throw std::runtime_error("cant open file");
+        if(file() < 0) throw hdf::FileIOError(hdf);
 
         hdf::FormatVersion fver;
         hdf::getScalarAttribute(file(), "format", fver, fver_t);
 
         // Dispatch to the correct version handler
-        if(fver != 1) throw std::runtime_error("bad version");
 
+        if(fver != 1) throw hdf::FormatError(fver);
         return new EventLogBuilder_F1(file);
     }
 } // namespace LRI::RCI

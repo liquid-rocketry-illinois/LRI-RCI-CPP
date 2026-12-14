@@ -5,7 +5,7 @@
 
 #include "data/hdf_utils.h"
 
-#define U8ToHex(num) std::format("{:02X}", num).c_str()
+#define U8ToHex(num) std::format("{:02X}", num)
 #define ToHex(devclass) U8ToHex(static_cast<uint8_t>(devclass))
 
 namespace LRI::RCI {

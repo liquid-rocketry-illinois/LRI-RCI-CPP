@@ -1,6 +1,8 @@
 #ifndef LRI_CONTROL_PANEL_HDF_UTILS_H
 #define LRI_CONTROL_PANEL_HDF_UTILS_H
 
+#include <stacktrace>
+#include <utility>
 #include <vector>
 
 #include "hdf5.h"
@@ -97,11 +99,48 @@ namespace LRI::RCI::hdf {
     using File = Whid_t<H5Fclose>;
     using Attribute = Whid_t<H5Aclose>;
 
+    struct HDFError : std::exception {
+        static FILE* hdfprinter;
+
+        std::stacktrace strace;
+
+        explicit HDFError(bool printError = true, std::stacktrace strace = std::stacktrace::current()) :
+            strace(std::move(strace)) {
+            if(printError && hdfprinter != nullptr) H5Eprint(H5E_DEFAULT, hdfprinter);
+        }
+    };
+
+    struct FileIOError : HDFError {
+        std::filesystem::path errpath;
+        explicit FileIOError(std::filesystem::path errpath) : errpath(std::move(errpath)) {}
+    };
+
+    struct FormatError : HDFError {
+        FormatVersion formatVersion;
+        explicit FormatError(FormatVersion formatVersion) : HDFError(false), formatVersion(formatVersion) {}
+    };
+
+    struct ElementNE : HDFError {
+        std::string elmName;
+        explicit ElementNE(std::string elmName) : HDFError(false), elmName(std::move(elmName)) {}
+    };
+
+    struct DimensionMismatch : HDFError {
+        size_t expected;
+        size_t real;
+        DimensionMismatch(size_t expected, size_t real) : HDFError(false), expected(expected), real(real) {}
+    };
+
+    struct TypeMismatch : HDFError {};
+
     void checkDSetType(const DSet& dset, const Type& type);
     std::vector<const char*> cstrVector(const std::vector<std::string>& v);
     void strIntoH5(hid_t dest, const char* name, const std::string& str, const Type& vstr);
     void strFromH5(const DSet& dset, std::string& str, const Type& vstr);
     void strFromH5(hid_t location, const char* name, std::string& str, const Type& vstr);
+
+    void disableHDFErrorPrinting();
+    FILE* createHDFOutputStream();
 
     template<typename T>
     struct TypeMaker {};
@@ -217,7 +256,7 @@ namespace LRI::RCI::hdf {
 
         Space space{H5Dget_space(dset())};
         hsize_t dim = H5Sget_simple_extent_ndims(space());
-        if(dim != 1) throw std::runtime_error("dim error vectorFromH5");
+        if(dim != 1) throw DimensionMismatch(1, dim);
         H5Sget_simple_extent_dims(space(), &dim, nullptr);
 
         if(dim > 0) {
@@ -229,7 +268,7 @@ namespace LRI::RCI::hdf {
     template<typename T>
     void vectorFromH5(hid_t location, const char* name, std::vector<T>& data, const Type& type) {
         DSet dset{H5Dopen(location, name, H5P_DEFAULT)};
-        if(dset() < 0) throw std::runtime_error(std::format("Cant open dset {}", name));
+        if(dset() < 0) throw ElementNE(name);
         vectorFromH5(dset, data, type);
     }
 
@@ -249,7 +288,7 @@ namespace LRI::RCI::hdf {
     template<typename T>
     void getScalarAttribute(hid_t location, const char* name, T& data, const Type& type) {
         Attribute attr{H5Aopen(location, name, H5P_DEFAULT)};
-        if(attr() < 0) throw std::runtime_error("cant find attribute");
+        if(attr() < 0) throw ElementNE(name);
         if(H5Aread(attr(), type(), &data) < 0) throw std::runtime_error("bad h5a read");
     }
 

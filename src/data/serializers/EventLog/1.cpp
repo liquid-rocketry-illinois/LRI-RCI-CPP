@@ -44,7 +44,7 @@ namespace LRI::RCI {
         hdf::Type stare_t = hdf::TypeMaker<hdf::SerializableTare>::makeType(htime_t);
 
         hdf::Group hostG{H5Gopen(file(), "host", H5P_DEFAULT)};
-        if(hostG() < 0) throw std::runtime_error("No host group");
+        if(hostG() < 0) throw hdf::ElementNE("host");
 
         hdf::vectorFromH5(hostG(), "txdata", host.txbytes, u8_t);
 
@@ -59,11 +59,12 @@ namespace LRI::RCI {
         for(const auto& st : stare) host.tares.emplace_back(st.toTareReq());
 
         hdf::Group group{H5Gopen(hostG(), "00", H5P_DEFAULT)};
-        if(group() < 0) throw std::runtime_error("No 00 group");
+        if(group() < 0) throw hdf::ElementNE("00");
         for(const auto& c : TestStateChannels::ALL_HCH) {
             if(c == TestStateChannels::H_TEST_ID) continue;
-            hdf::Group idg{H5Gopen(group(), ToHex(c), H5P_DEFAULT)};
-            if(idg() < 0) throw std::runtime_error(std::format("Could not open 00 group {}", ToHex(c)));
+            std::string subgroup = ToHex(c);
+            hdf::Group idg{H5Gopen(group(), subgroup.c_str(), H5P_DEFAULT)};
+            if(idg() < 0) throw hdf::ElementNE(subgroup);
 
             switch(c) {
             case TestStateChannels::H_TEST_RUN_STATE:
@@ -91,19 +92,21 @@ namespace LRI::RCI {
         }
 
         group = hdf::Group{H5Gopen(hostG(), "03", H5P_DEFAULT)};
-        if(group() < 0) throw std::runtime_error("No 03 group");
+        if(group() < 0) throw hdf::ElementNE("03");
         hdf::vectorFromH5(group(), "times", host.ctrltimestamps[TestStateChannels::PROMPT], htime_t);
         hdf::vectorFromH5(group(), "00", host.act_floats[TestStateChannels::PROMPT], float_t);
         hdf::vectorFromH5(group(), "01", host.act_uints[TestStateChannels::PROMPT], u8_t);
 
         for(const auto& qual : quals) {
             if(qual.devclass >= RCP_DEVCLASS_TARGET_LOG) continue;
+            std::string gname = ToHex(qual.devclass);
 
-            group = hdf::Group{H5Gopen(hostG(), ToHex(qual.devclass), H5P_DEFAULT)};
-            if(group() < 0) throw std::runtime_error(std::format("No {} group", ToHex(qual.devclass)));
+            group = hdf::Group{H5Gopen(hostG(), gname.c_str(), H5P_DEFAULT)};
+            if(group() < 0) throw hdf::ElementNE(gname);
 
-            hdf::Group idg{H5Gopen(group(), ToHex(qual.id), H5P_DEFAULT)};
-            if(idg() < 0) throw std::runtime_error(std::format("No host entry for {}", qual));
+            std::string subgroup = ToHex(qual.id);
+            hdf::Group idg{H5Gopen(group(), subgroup.c_str(), H5P_DEFAULT)};
+            if(idg() < 0) throw hdf::ElementNE(subgroup);
 
             hdf::vectorFromH5(idg(), "times", host.acttimestamps[qual], htime_t);
 
@@ -141,43 +144,45 @@ namespace LRI::RCI {
         hdf::Type ctime_t = hdf::TypeMaker<CombinedTime>::makeType(htime_t, ttime_t);
 
         hdf::Group targetG{H5Gopen(file(), "target", H5P_DEFAULT)};
-        if(targetG() < 0) throw std::runtime_error("No target group");
+        if(targetG() < 0) throw hdf::ElementNE("target");
 
         hdf::vectorFromH5(targetG(), "rxdata", target.rxbytes, u8_t);
 
         {
             hdf::Group group{H5Gopen(targetG(), "00", H5P_DEFAULT)};
-            if(group() < 0) throw std::runtime_error("No target group 00");
+            if(group() < 0) throw hdf::ElementNE("00");
 
             HardwareChannel ch = {TestStateChannels::TEST_STATE, 0};
             hdf::vectorFromH5(group(), "times", target.timestamps[ch], ctime_t);
 
             for(const auto& c : TestStateChannels::ALL_TCH) {
                 ch.channel = c;
-                hdf::vectorFromH5(group(), ToHex(c), target.uints[ch], u8_t);
+                hdf::vectorFromH5(group(), ToHex(c).c_str(), target.uints[ch], u8_t);
             }
         }
 
         {
             hdf::Group group{H5Gopen(targetG(), "03", H5P_DEFAULT)};
-            if(group() < 0) throw std::runtime_error("No target group 03");
+            if(group() < 0) throw hdf::ElementNE("03");
             hdf::vectorFromH5(group(), "times", host.acttimestamps[TestStateChannels::PROMPT], htime_t);
             hdf::vectorFromH5(group(), "00", host.strings[TestStateChannels::PROMPT], vstr_t);
         }
 
         {
             hdf::Group group{H5Gopen(targetG(), "80", H5P_DEFAULT)};
-            if(group() < 0) throw std::runtime_error("No target group 80");
+            if(group() < 0) throw hdf::ElementNE("80");
             hdf::vectorFromH5(group(), "times", host.acttimestamps[TestStateChannels::TARGET_LOG], htime_t);
             hdf::vectorFromH5(group(), "00", host.strings[TestStateChannels::TARGET_LOG], vstr_t);
         }
 
         for(const auto& qual : quals) {
-            hdf::Group group{H5Gopen(targetG(), ToHex(qual.devclass), H5P_DEFAULT)};
-            if(group() < 0) throw std::runtime_error(std::format("No {} group", ToHex(qual.devclass)));
+            std::string gname = ToHex(qual.devclass);
+            hdf::Group group{H5Gopen(targetG(), gname.c_str(), H5P_DEFAULT)};
+            if(group() < 0) throw hdf::ElementNE(gname);
 
-            hdf::Group idg{H5Gopen(group(), ToHex(qual.id), H5P_DEFAULT)};
-            if(idg() < 0) throw std::runtime_error(std::format("No target entry for {}", qual));
+            std::string subgroup = ToHex(qual.id);
+            hdf::Group idg{H5Gopen(group(), subgroup.c_str(), H5P_DEFAULT)};
+            if(idg() < 0) throw hdf::ElementNE(subgroup);
 
             hdf::vectorFromH5(idg(), "times", target.timestamps[qual], ctime_t);
 
@@ -186,7 +191,7 @@ namespace LRI::RCI {
             case RCP_DEVCLASS_BOOL_SENSOR: {
                 HardwareChannel ch = {qual, 0};
                 while(target.uints.contains(ch)) {
-                    hdf::vectorFromH5(idg(), ToHex(ch.channel), target.uints[ch], u8_t);
+                    hdf::vectorFromH5(idg(), ToHex(ch.channel).c_str(), target.uints[ch], u8_t);
                     ch.channel++;
                 }
 
@@ -213,7 +218,7 @@ namespace LRI::RCI {
             case RCP_DEVCLASS_QUATERNION: {
                 HardwareChannel ch = {qual, 0};
                 while(target.floats.contains(ch)) {
-                    hdf::vectorFromH5(idg(), ToHex(ch.channel), target.floats[ch], float_t);
+                    hdf::vectorFromH5(idg(), ToHex(ch.channel).c_str(), target.floats[ch], float_t);
                     ch.channel++;
                 }
                 break;
