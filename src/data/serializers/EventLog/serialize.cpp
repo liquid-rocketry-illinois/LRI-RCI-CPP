@@ -213,6 +213,8 @@ namespace {
 
 namespace LRI::RCI {
     void EventLog::serialize(const std::string& hdf) const {
+        hdf::disableHDFErrorPrinting();
+
         hdf::Type vstr_t = hdf::TypeMaker<const char*>::makeType();
         hdf::Type hwq_t = hdf::TypeMaker<hdf::SerializableHWQ>::makeType(vstr_t);
         hdf::Type htime_t = hdf::TypeMaker<HostTime>::makeType();
@@ -243,6 +245,8 @@ namespace LRI::RCI {
     }
 
     EventLog* EventLog::fromFile(const std::filesystem::path& hdf) {
+        hdf::disableHDFErrorPrinting();
+
         hdf::Type vstr_t = hdf::TypeMaker<const char*>::makeType();
         hdf::Type fver_t = hdf::TypeMaker<hdf::FormatVersion>::makeType();
 

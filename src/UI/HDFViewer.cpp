@@ -2,10 +2,12 @@
 
 #include "UI/gutils.h"
 
+#include <filesystem>
 #include <format>
 #include <utility>
 
 #include "UI/SensorViewer.h"
+#include "data/hdf_utils.h"
 #include "implot_internal.h"
 #include "nfd_helper.h"
 
@@ -410,11 +412,13 @@ namespace {
     class HDFPickerWM : public Renderable {
         Window* const owner;
 
-    public:
-        explicit HDFPickerWM(Window* owner) : owner(owner) {}
-        ~HDFPickerWM() override = default;
-
+        bool hadError;
         std::string msg;
+        std::string advanced_msg;
+
+    public:
+        explicit HDFPickerWM(Window* owner) : owner(owner), hadError(false) {}
+        ~HDFPickerWM() override = default;
 
         void render() override {
             ImGui::PushID("HDFPicker");
@@ -425,32 +429,102 @@ namespace {
                 ImGui::PopID();
             };
 
-            ImGui::Text("Examine saved RCI test logs");
+            ImGui::Text("Examine saved RCI test logs: ");
+            ImGui::SameLine();
             if(ImGui::Button("Browse")) {
                 FilePickResult fpr = pickRCIFile(owner);
 
                 if(fpr.state == FilePickResult::SUCCESS) {
+                    hadError = true;
+
                     try {
                         EventLog* elog = EventLog::fromFile(fpr.outpath);
                         owner->setWindowlets(new HDFViewerWTF(owner, "Log Viewer"), {new HDFViewer(elog)});
-                        msg = "";
+                        hadError = false;
                     }
 
-                    catch(const std::runtime_error& e) {
-                        msg = std::string("Error opening RCI log: ") + e.what();
+                    catch(const hdf::FileIOError& e) {
+                        msg = std::format("Could not open file: {}", e.errpath.string());
+
+#ifdef RCIDEBUG
+                        advanced_msg = std::format("File path: {}\n\nHDF Error:\n{}\n\nStack Trace:\n{}",
+                                                   e.errpath.string(), e.hdf_error, e.strace);
+#else
+                        advanced_msg = std::format("File path: {}\n\nHDF Error:\n{}", e.errpath.string(), e.hdf_error);
+#endif
+                    }
+
+                    catch(const hdf::FormatError& e) {
+                        msg = "Bad file format";
+
+#ifdef RCIDEBUG
+                        advanced_msg = std::format("Bad file format version number: {}\n\nStack Trace:\n{}",
+                                                   e.formatVersion, e.strace);
+#else
+                        advanced_msg = std::format("Bad file format version number: {}", e.formatVersion);
+#endif
+                    }
+
+                    catch(const hdf::ElementNE& e) {
+                        msg = "Bad file groups";
+
+#ifdef RCIDEBUG
+                        advanced_msg = std::format("Missing HDF element: {}\n\nStack Trace:\n{}", e.elmName, e.strace);
+#else
+                        advanced_msg = std::format("Missing HDF element: {}", e.elmName);
+#endif
+                    }
+
+                    catch(const hdf::DimensionMismatch& e) {
+                        msg = "Bad file dimensions";
+
+#ifdef RCIDEBUG
+                        advanced_msg = std::format("Mismatched dimensions: {} expected but got {}\n\nStack Trace:\n{}",
+                                                   e.expected, e.real, e.strace);
+#else
+                        advanced_msg = std::format("Mismatched dimensions: {} expected but got {}", e.expected, e.real);
+#endif
+                    }
+
+                    catch(const hdf::TypeMismatch& e) {
+                        msg = "Bad file types";
+
+#ifdef RCIDEBUG
+                        advanced_msg = std::format("Mismatched dataset types\n\nStack Trace:\n{}", e.strace);
+#else
+                        advanced_msg = std::format("Mismatched dataset types");
+#endif
                     }
                 }
 
                 else if(fpr.state == FilePickResult::CANCELLED) {
                     msg = "";
+                    advanced_msg = "";
                 }
 
                 else {
+                    hadError = true;
                     msg = "Internal error. Retry.";
+                    advanced_msg = "File picker error";
                 }
             }
 
-            ImGui::Text("%s", msg.c_str());
+            if(hadError) {
+                ImGui::TextWrapped("Error opening RCI Log: %s", msg.c_str());
+                if(ImGui::TreeNode("Advanced Info")) {
+                    if(ImGui::Button("Copy")) ImGui::SetClipboardText(advanced_msg.c_str());
+
+                    ImGui::BeginChild("##advanced_text", ImGui::GetContentRegionAvail());
+                    style::fontItalic();
+                    ImGui::PushStyleColor(ImGuiCol_Text, colors::TEXT_DIM);
+                    ImGui::TextWrapped("%s", advanced_msg.c_str());
+                    ImGui::PopStyleColor();
+                    ImGui::PopFont();
+                    ImGui::EndChild();
+
+                    ImGui::TreePop();
+                }
+            }
         }
     };
 } // namespace

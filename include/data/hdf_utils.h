@@ -2,6 +2,7 @@
 #define LRI_CONTROL_PANEL_HDF_UTILS_H
 
 #include <stacktrace>
+#include <sstream>
 #include <utility>
 #include <vector>
 
@@ -99,14 +100,32 @@ namespace LRI::RCI::hdf {
     using File = Whid_t<H5Fclose>;
     using Attribute = Whid_t<H5Aclose>;
 
-    struct HDFError : std::exception {
-        static FILE* hdfprinter;
+    void disableHDFErrorPrinting();
+    FILE* createHDFOutputStream();
 
+    struct HDFError : std::exception {
         std::stacktrace strace;
+        std::string hdf_error;
 
         explicit HDFError(bool printError = true, std::stacktrace strace = std::stacktrace::current()) :
             strace(std::move(strace)) {
-            if(printError && hdfprinter != nullptr) H5Eprint(H5E_DEFAULT, hdfprinter);
+            if(printError) {
+                FILE* printer = createHDFOutputStream();
+                H5Eprint(H5E_DEFAULT, printer);
+                rewind(printer);
+                char* buf = new char[128 + 1];
+                std::stringstream str;
+                size_t read = 0;
+
+                while((read = fread(buf, sizeof(char), 128, printer)) > 0) {
+                    buf[read] = 0;
+                    str << buf;
+                }
+
+                hdf_error = str.str();
+                delete[] buf;
+                fclose(printer);
+            }
         }
 
         ~HDFError() override = default;
@@ -146,9 +165,6 @@ namespace LRI::RCI::hdf {
     void strIntoH5(hid_t dest, const char* name, const std::string& str, const Type& vstr);
     void strFromH5(const DSet& dset, std::string& str, const Type& vstr);
     void strFromH5(hid_t location, const char* name, std::string& str, const Type& vstr);
-
-    void disableHDFErrorPrinting();
-    FILE* createHDFOutputStream();
 
     template<typename T>
     struct TypeMaker {};

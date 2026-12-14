@@ -5,6 +5,33 @@
 #include <fcntl.h>
 
 namespace LRI::RCI::hdf {
+    void disableHDFErrorPrinting() {
+#ifndef RCIDEBUG
+        H5Eset_auto(H5E_DEFAULT, nullptr, nullptr);
+#endif
+    }
+
+    FILE* createHDFOutputStream() {
+        char temp[MAX_PATH + 1];
+        GetTempPath(MAX_PATH + 1, temp);
+        HANDLE handle = INVALID_HANDLE_VALUE;
+        int tries = 0;
+
+        do {
+            UINT rnum = rand();
+
+            char tempFilePath[MAX_PATH + 1];
+            GetTempFileName(temp, "", rnum, tempFilePath);
+            handle = CreateFile(tempFilePath, GENERIC_READ | GENERIC_WRITE, 0, nullptr, CREATE_NEW,
+                                FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+        }
+        while(handle == INVALID_HANDLE_VALUE && tries++ < 30);
+        if(tries == 30) return nullptr;
+
+        int fd = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_RDWR);
+        return _fdopen(fd, "r+");
+    }
+
     void checkDSetType(const DSet& dset, const Type& type) {
         hid_t dtype = H5Dget_type(dset());
         if(!H5Tequal(dtype, type())) throw TypeMismatch();
@@ -79,24 +106,4 @@ namespace LRI::RCI::hdf {
         data = std::string(cstr);
         H5Treclaim(type(), H5Aget_space(attr()), H5P_DEFAULT, &cstr);
     }
-
-    void disableHDFErrorPrinting() {
-#ifndef RCIDEBUG
-        H5Eset_auto(H5E_DEFAULT, nullptr, nullptr);
-#endif
-    }
-
-    FILE* createHDFOutputStream() {
-        char temp[MAX_PATH + 1];
-        GetTempPath(MAX_PATH + 1, temp);
-        char tempFilePath[MAX_PATH + 1];
-        GetTempFileName(temp, "", 0, tempFilePath);
-        HANDLE handle = CreateFile(tempFilePath, GENERIC_READ | GENERIC_WRITE, 0, nullptr, CREATE_NEW,
-                                   FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
-        int fd = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_RDWR);
-
-        return _fdopen(fd, "r+");
-    }
-
-    FILE* HDFError::hdfprinter = nullptr;
 } // namespace LRI::RCI::hdf
