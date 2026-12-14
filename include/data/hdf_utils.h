@@ -108,30 +108,38 @@ namespace LRI::RCI::hdf {
             strace(std::move(strace)) {
             if(printError && hdfprinter != nullptr) H5Eprint(H5E_DEFAULT, hdfprinter);
         }
+
+        ~HDFError() override = default;
     };
 
     struct FileIOError : HDFError {
         std::filesystem::path errpath;
         explicit FileIOError(std::filesystem::path errpath) : errpath(std::move(errpath)) {}
+        ~FileIOError() override = default;
     };
 
     struct FormatError : HDFError {
         FormatVersion formatVersion;
         explicit FormatError(FormatVersion formatVersion) : HDFError(false), formatVersion(formatVersion) {}
+        ~FormatError() override = default;
     };
 
     struct ElementNE : HDFError {
         std::string elmName;
         explicit ElementNE(std::string elmName) : HDFError(false), elmName(std::move(elmName)) {}
+        ~ElementNE() override = default;
     };
 
     struct DimensionMismatch : HDFError {
         size_t expected;
         size_t real;
         DimensionMismatch(size_t expected, size_t real) : HDFError(false), expected(expected), real(real) {}
+        ~DimensionMismatch() override = default;
     };
 
-    struct TypeMismatch : HDFError {};
+    struct TypeMismatch : HDFError {
+        ~TypeMismatch() override = default;
+    };
 
     void checkDSetType(const DSet& dset, const Type& type);
     std::vector<const char*> cstrVector(const std::vector<std::string>& v);
