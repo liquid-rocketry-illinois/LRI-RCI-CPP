@@ -1,8 +1,8 @@
 #ifndef LRI_CONTROL_PANEL_HDF_UTILS_H
 #define LRI_CONTROL_PANEL_HDF_UTILS_H
 
-#include <stacktrace>
 #include <sstream>
+#include <stacktrace>
 #include <utility>
 #include <vector>
 
@@ -52,9 +52,6 @@ namespace LRI::RCI::hdf {
         SerializableHWQ(const HardwareQualifier& qual, const char* name) :
             devclass(qual.devclass), id(qual.id), name(name) {}
         [[nodiscard]] HardwareQualifier toQual() const { return {static_cast<RCP_DeviceClass>(devclass), id}; }
-        auto operator<=>(const SerializableHWQ& rhs) const {
-            return std::tie(devclass, id) <=> std::tie(rhs.devclass, rhs.id);
-        }
     };
 
     struct SerializableError {
@@ -162,9 +159,6 @@ namespace LRI::RCI::hdf {
 
     void checkDSetType(const DSet& dset, const Type& type);
     std::vector<const char*> cstrVector(const std::vector<std::string>& v);
-    void strIntoH5(hid_t dest, const char* name, const std::string& str, const Type& vstr);
-    void strFromH5(const DSet& dset, std::string& str, const Type& vstr);
-    void strFromH5(hid_t location, const char* name, std::string& str, const Type& vstr);
 
     template<typename T>
     struct TypeMaker {};
@@ -201,10 +195,10 @@ namespace LRI::RCI::hdf {
 
     template<>
     struct TypeMaker<CombinedTime> {
-        static Type makeType(const Type& htime, const Type& ttime) {
+        static Type makeType() {
             hid_t ctime = H5Tcreate(H5T_COMPOUND, sizeof(CombinedTime));
-            H5Tinsert(ctime, "htime", HOFFSET(CombinedTime, htime), htime());
-            H5Tinsert(ctime, "ttime", HOFFSET(CombinedTime, ttime), ttime());
+            H5Tinsert(ctime, "htime", HOFFSET(CombinedTime, htime), H5T_NATIVE_UINT64);
+            H5Tinsert(ctime, "ttime", HOFFSET(CombinedTime, ttime), H5T_NATIVE_UINT32);
             return Type{ctime};
         }
     };
@@ -261,63 +255,128 @@ namespace LRI::RCI::hdf {
         return Space{H5Screate_simple(1, dims, nullptr)};
     }
 
-    template<typename T>
-    void vectorIntoH5(hid_t destination, const char* name, const std::vector<T>& data, const Type& type,
-                      const Space& space) {
-        DSet dset{H5Dcreate(destination, name, type(), space(), H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT)};
-        if(!data.empty()) H5Dwrite(dset(), type(), H5S_ALL, H5S_ALL, H5P_DEFAULT, &data.at(0));
-    }
+    void qualsIntoH5(hid_t destination, const char* name, const std::set<HardwareQualifier>& quals,
+                     const std::map<HardwareQualifier, std::string>& qnames);
 
     template<typename T>
-    void vectorIntoH5(hid_t destination, const char* name, const std::vector<T>& data, const Type& type) {
-        Space space = spaceFromVector(data);
-        vectorIntoH5(destination, name, data, type, space);
-    }
-
-    template<typename T>
-    void vectorFromH5(const DSet& dset, std::vector<T>& data, const Type& type) {
-        checkDSetType(dset, type);
-
-        Space space{H5Dget_space(dset())};
-        hsize_t dim = H5Sget_simple_extent_ndims(space());
-        if(dim != 1) throw DimensionMismatch(1, dim);
-        H5Sget_simple_extent_dims(space(), &dim, nullptr);
-
-        if(dim > 0) {
-            data.assign(dim, T{});
-            H5Dread(dset(), type(), H5S_ALL, H5S_ALL, H5P_DEFAULT, &data[0]);
-        }
-    }
-
-    template<typename T>
-    void vectorFromH5(hid_t location, const char* name, std::vector<T>& data, const Type& type) {
-        DSet dset{H5Dopen(location, name, H5P_DEFAULT)};
-        if(dset() < 0) throw ElementNE(name);
-        vectorFromH5(dset, data, type);
-    }
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<T>& data, const Space& space);
 
     template<>
-    void vectorFromH5<std::string>(hid_t location, const char* name, std::vector<std::string>& data, const Type& type);
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<Error>& data, const Space& space);
+
+    template<>
+    void vectorIntoH5(hid_t destination, const char* name,
+                      const std::vector<std::pair<HostTime, HardwareQualifier>>& data, const Space& space);
+
+    template<>
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<TareReq>& data, const Space& space);
+
+    template<>
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<HostTime>& data, const Space& space);
+
+    template<>
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<CombinedTime>& data, const Space& space);
+
+    template<>
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<uint8_t>& data, const Space& space);
+
+    template<>
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<float>& data, const Space& space);
+
+    template<>
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<std::string>& data, const Space& space);
 
     template<typename T>
-    void addScalarAttribute(hid_t location, const char* name, const T& data, const Type& type) {
+    void vectorIntoH5(hid_t destination, const char* name, const std::vector<T>& data) {
+        Space space = spaceFromVector(data);
+        vectorIntoH5(destination, name, data, space);
+    }
+
+    void qualsFromH5(hid_t location, const char* name, std::set<HardwareQualifier>& quals,
+                     std::map<HardwareQualifier, std::string>& qnames);
+
+    template<typename T>
+    void vectorFromH5(const DSet& set, std::vector<T>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<Error>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<std::pair<HostTime, HardwareQualifier>>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<TareReq>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<HostTime>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<CombinedTime>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<uint8_t>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<float>& data);
+
+    template<>
+    void vectorFromH5(const DSet& set, std::vector<std::string>& data);
+
+    template<typename T>
+    void vectorFromH5(hid_t location, const char* name, std::vector<T>& data) {
+        DSet set{H5Dopen(location, name, H5P_DEFAULT)};
+        if(set() < 0) throw ElementNE(name);
+        vectorFromH5(set, data);
+    }
+
+
+    // template<typename T>
+    // void vectorFromH5(const DSet& dset, std::vector<T>& data, const Type& type) {
+    //     checkDSetType(dset, type);
+    //
+    //     Space space{H5Dget_space(dset())};
+    //     hsize_t dim = H5Sget_simple_extent_ndims(space());
+    //     if(dim != 1) throw DimensionMismatch(1, dim);
+    //     H5Sget_simple_extent_dims(space(), &dim, nullptr);
+    //
+    //     if(dim > 0) {
+    //         data.assign(dim, T{});
+    //         H5Dread(dset(), type(), H5S_ALL, H5S_ALL, H5P_DEFAULT, &data[0]);
+    //     }
+    // }
+    //
+    // template<typename T>
+    // void vectorFromH5(hid_t location, const char* name, std::vector<T>& data, const Type& type) {
+    //     DSet dset{H5Dopen(location, name, H5P_DEFAULT)};
+    //     if(dset() < 0) throw ElementNE(name);
+    //     vectorFromH5(dset, data, type);
+    // }
+    //
+    // template<>
+    // void vectorFromH5<std::string>(hid_t location, const char* name, std::vector<std::string>& data, const Type&
+    // type);
+    //
+    template<typename T>
+    void addScalarAttribute(hid_t location, const char* name, const T& data) {
         Space space{H5Screate(H5S_SCALAR)};
+        Type type{TypeMaker<T>::makeType()};
         Attribute attr{H5Acreate(location, name, type(), space(), H5P_DEFAULT, H5P_DEFAULT)};
         H5Awrite(attr(), type(), &data);
     }
 
     template<>
-    void addScalarAttribute(hid_t location, const char* name, const std::string& data, const Type& type);
+    void addScalarAttribute(hid_t location, const char* name, const std::string& data);
 
     template<typename T>
-    void getScalarAttribute(hid_t location, const char* name, T& data, const Type& type) {
+    void getScalarAttribute(hid_t location, const char* name, T& data) {
+        Type type{TypeMaker<T>::makeType()};
         Attribute attr{H5Aopen(location, name, H5P_DEFAULT)};
         if(attr() < 0) throw ElementNE(name);
         if(H5Aread(attr(), type(), &data) < 0) throw std::runtime_error("bad h5a read");
     }
 
     template<>
-    void getScalarAttribute(hid_t location, const char* name, std::string& data, const Type& type);
+    void getScalarAttribute(hid_t location, const char* name, std::string& data);
 } // namespace LRI::RCI::hdf
 
 #endif // LRI_CONTROL_PANEL_HDF_UTILS_H
